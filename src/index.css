@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  --color-megakem-navy: #0d446c;
+  --color-megakem-deep: #041220;
+  --color-megakem-obsidian: #051627;
+  --color-megakem-blue: #194da0;
+  --color-megakem-aqua: #38bdf8;
+  --color-megakem-lime: #bdd630;
+  --color-megakem-lime-hover: #a8c21e;
+  --color-megakem-stone: #f5f7fa;
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #ffffff;
+    color: #0d446c;
+    scroll-behavior: auto;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: #bdd630;
+    color: #041220;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   ARCHITECTURAL LUXURY SURFACES & PRECISION HAIRLINES
+   ============================================================================ */
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-light-grid {
+  background-image:
+    linear-gradient(to right, rgba(13, 68, 108, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 68, 108, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.bg-hydro-deep {
+  background:
+    radial-gradient(ellipse 75% 50% at 12% 8%, rgba(25, 77, 160, 0.28), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 88%, rgba(189, 214, 48, 0.08), transparent 58%),
+    #041220;
+}
+
+.hydro-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(13, 68, 108, 0.14) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+/* Precision specular water-beading sheen on interactive cards & buttons */
+.hydro-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.hydro-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(5, 195, 245, 0.16) 46%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(189, 214, 48, 0.14) 54%,
+    transparent 70%
+  );
+  transform: translateX(-140%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.hydro-sheen:hover::after {
+  transform: translateX(140%);
+}
+
+/* Cursor-tracking hydrophobic refraction highlight on Navbar & PageHeaders */
+.hydro-nav-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(5, 195, 245, 0.14),
+    rgba(189, 214, 48, 0.06) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.hydro-nav-glass:hover::before {
+  opacity: 1;
+}
+
+/* Tactile hydrophobic water-droplet click ripple */
+@keyframes hydro-click-ring {
+  0% {
+    transform: scale(0.18);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-hydro-click-ring {
+  animation: hydro-click-ring 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gentle floating hydrophobic water droplet micro-beads on headers */
+@keyframes hydro-bead-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.12);
+    opacity: 0.55;
+  }
+}
+
+.animate-hydro-bead {
+  animation: hydro-bead-float 6s ease-in-out infinite;
+}
+
+/* Luxury architectural marquee */
+@keyframes megakem-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: megakem-marquee 42s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Clean hidden scrollbars on horizontal strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Executive slim scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #041220;
+}
+::-webkit-scrollbar-thumb {
+  background: #194da0;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #bdd630;
+}

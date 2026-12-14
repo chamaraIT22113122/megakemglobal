@@ -1,0 +1,5 @@
+raw-video/
+public/assets/frames-hd/
+public/assets/frames-v2/
+public/assets/frames-live/
+.env.local

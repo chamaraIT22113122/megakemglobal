@@ -123,9 +123,9 @@ export default function PartnerApplicatorScrollCard() {
       ref={stageRef}
       className="relative h-[220vh] bg-white border-t border-slate-200/80"
     >
-      <div className="sticky top-0 h-[100dvh] w-full flex items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8 pt-16 pb-6">
+      <div className="sticky top-0 h-[100dvh] w-full flex items-center justify-center overflow-hidden px-3 sm:px-6 lg:px-8 pt-16 pb-4 sm:pb-6">
         <div
-          className={`relative w-full max-w-7xl rounded-[32px] text-white p-6 sm:p-10 shadow-2xl border overflow-hidden transition-colors duration-700 ${
+          className={`relative w-full max-w-7xl max-h-[calc(100dvh-5rem)] overflow-y-auto lg:overflow-hidden lg:max-h-none rounded-[24px] sm:rounded-[32px] text-white p-5 sm:p-10 shadow-2xl border transition-colors duration-700 ${
             isDealer
               ? 'bg-gradient-to-br from-[#0d446c] via-[#0f4875] to-[#194da0] border-white/15'
               : 'bg-gradient-to-br from-[#06223d] via-[#0b3861] to-[#0f5885] border-[#05c3f5]/30'

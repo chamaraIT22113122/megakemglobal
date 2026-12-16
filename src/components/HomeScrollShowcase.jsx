@@ -738,6 +738,205 @@ const ACTS = [
   { id: 'act-alliances', num: '05', label: 'Alliances' },
 ];
 
+/* ============================================================================
+   DEDICATED NATIVE MOBILE HOME EXPERIENCE (< 1024px)
+   Replaces tall desktop scroll-pinned stages with crisp vertical editorial +
+   native touch-swipe snap carousels for zero clipping and effortless thumb UX.
+============================================================================ */
+function MobileHomeShowcase() {
+  const { t } = useLanguage();
+  const [activePillar, setActivePillar] = useState(0);
+  const currentPillar = PILLARS[activePillar] || PILLARS[0];
+
+  return (
+    <div className="lg:hidden bg-[#041220] text-white divide-y divide-white/10">
+      {/* MOBILE ACT 02 — PROVEN SCALE + ABOUT + WARDENA BRAND HUB */}
+      <section className="relative px-4 sm:px-6 py-14 bg-gradient-to-br from-[#041220] via-[#0a2c4a] to-[#0d446c] overflow-hidden space-y-8">
+        <div className="absolute inset-0 bg-architectural-grid opacity-20 pointer-events-none" />
+        <div className="relative z-10 space-y-3">
+          <div className="flex items-center gap-2 font-mono text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#bdd630]">
+            <span className="w-6 h-[2px] bg-[#bdd630]" />
+            <span>Proven Scale &amp; Legacy</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.1]">
+            Engineered Protection Across{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#05c3f5] to-[#bdd630]">
+              Sri Lanka &amp; the Maldives
+            </span>
+          </h2>
+          <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+            From ISO 9001:2015 manufacturing at Megakem Lanka to turnkey structural application at Megakem Engineering — backed by our 10-Year Engineering Warranty.
+          </p>
+        </div>
+
+        {/* 2x2 Metric Glass Cards */}
+        <div className="relative z-10 grid grid-cols-2 gap-3">
+          {HERO.stats.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className="relative rounded-2xl bg-white/[0.07] backdrop-blur-md border border-white/15 p-4"
+            >
+              <span className="absolute left-0 top-4 h-6 w-[3px] rounded-r bg-[#bdd630]" />
+              <div className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#05c3f5] mb-1">
+                0{idx + 1}
+              </div>
+              <div className="text-xl sm:text-2xl font-extrabold text-white font-display tracking-tight tabular-nums">
+                {stat.value}
+              </div>
+              <div className="mt-1 text-[11px] text-white/75 leading-snug">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Brand Collection Card */}
+        <div className="relative z-10 rounded-3xl bg-white text-[#051627] p-5 shadow-2xl space-y-4">
+          <a
+            href="https://wardenaholdings.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-2xl bg-[#f5f8fc] border border-slate-200 px-4 py-4 flex flex-col items-center text-center gap-1.5"
+          >
+            <span className="font-mono text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#194da0]">
+              Parent Conglomerate
+            </span>
+            <img src={wardenaLogo} alt="Wardena Venture Holdings" className="h-9 w-auto object-contain" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0d446c]/80">
+              wardenaholdings.com <ExternalLink className="w-3 h-3 text-[#05c3f5]" />
+            </span>
+          </a>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            {BRAND_LOGOS.map((logo) => (
+              <Link
+                key={logo.label}
+                to={logo.to}
+                className="rounded-2xl bg-[#f5f8fc] border border-slate-200/90 p-2.5 flex flex-col items-center justify-center gap-2 text-center"
+              >
+                <div className="h-10 w-full flex items-center justify-center">
+                  <img
+                    src={logo.src}
+                    alt={logo.alt}
+                    className={`max-h-full max-w-full object-contain ${logo.rounded ? 'rounded-lg' : ''}`}
+                  />
+                </div>
+                <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#0d446c] leading-tight">
+                  {logo.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <Link
+            to="/about-us"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0d446c] px-5 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white"
+          >
+            {t('knowMoreAboutUs')} <ArrowRight className="w-4 h-4 text-[#bdd630]" />
+          </Link>
+        </div>
+      </section>
+
+      {/* MOBILE ACT 03 — FOUR PILLARS (Interactive Pill Switcher + Full-Bleed Card) */}
+      <section className="px-4 sm:px-6 py-14 bg-[#041220] space-y-5">
+        <div>
+          <div className="flex items-center gap-2 font-mono text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#bdd630]">
+            <span className="w-6 h-[2px] bg-[#bdd630]" />
+            <span>Four Pillars of Excellence</span>
+          </div>
+          <h2 className="mt-1.5 text-2xl font-extrabold text-white tracking-tight">
+            Built for Tropical Performance
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {PILLARS.map((p, i) => (
+            <button
+              key={p.title}
+              type="button"
+              onClick={() => setActivePillar(i)}
+              className={`shrink-0 rounded-full px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wider cursor-pointer transition-all ${
+                activePillar === i
+                  ? 'bg-[#bdd630] text-[#041220]'
+                  : 'bg-white/10 text-white/80 border border-white/15'
+              }`}
+            >
+              0{i + 1} • {p.title.split(' ')[0]}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative rounded-3xl overflow-hidden border border-white/15 min-h-[300px] flex flex-col justify-end p-5 shadow-xl">
+          <img
+            src={currentPillar.image}
+            alt={currentPillar.title}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#041220] via-[#041220]/70 to-transparent" />
+          <div className="relative z-10 space-y-2">
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#05c3f5]">
+              Pillar 0{activePillar + 1} / 0{PILLARS.length}
+            </span>
+            <h3 className="text-xl font-extrabold text-white leading-snug">{currentPillar.title}</h3>
+            <p className="text-xs text-white/80 leading-relaxed">{currentPillar.description}</p>
+            <Link
+              to="/our-services"
+              className="inline-flex items-center gap-1.5 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-[#bdd630]"
+            >
+              Explore Engineering Services <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* MOBILE ACT 04 — LANDMARK PROJECTS (Native Touch-Swipe Horizontal Snap Gallery) */}
+      <section className="py-14 bg-[#06182a] space-y-5">
+        <div className="px-4 sm:px-6 flex items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#bdd630]">
+              <span className="w-6 h-[2px] bg-[#bdd630]" />
+              <span>Landmark Projects</span>
+            </div>
+            <h2 className="mt-1.5 text-2xl font-extrabold text-white tracking-tight">
+              Trusted on Iconic Skylines
+            </h2>
+          </div>
+          <Link
+            to="/projects"
+            className="text-[11px] font-extrabold uppercase tracking-wider text-[#05c3f5] shrink-0"
+          >
+            View All →
+          </Link>
+        </div>
+
+        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 sm:px-6 pb-2">
+          {PROJECTS.map((project) => (
+            <Link
+              key={project.id}
+              to="/projects"
+              className="snap-center shrink-0 w-[82vw] sm:w-[62vw] rounded-3xl overflow-hidden bg-[#041220] border border-white/15 shadow-xl flex flex-col"
+            >
+              <div className="relative h-52 overflow-hidden">
+                <img
+                  src={project.image}
+                  alt={project.name}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <span className="absolute top-3 left-3 rounded-full bg-[#041220]/80 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-[9px] font-extrabold uppercase tracking-wider text-[#bdd630]">
+                  {project.tag}
+                </span>
+              </div>
+              <div className="p-4 space-y-1.5">
+                <h3 className="text-base font-extrabold text-white">{project.name}</h3>
+                <p className="text-xs text-white/70 line-clamp-2 leading-relaxed">{project.scope}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function HomeScrollShowcase() {
   const [activeAct, setActiveAct] = useState('act-legacy');
   const [showRail, setShowRail] = useState(false);
@@ -815,9 +1014,15 @@ export default function HomeScrollShowcase() {
         </button>
       </div>
 
-      <LegacyAndGroupAct />
-      <FourPillarsScrollAct />
-      <LandmarkProjectsScrollAct />
+      {/* Native Mobile Experience (< 1024px) */}
+      <MobileHomeShowcase />
+
+      {/* Desktop Pinned Full-Screen Scroll Acts (>= 1024px) */}
+      <div className="hidden lg:block">
+        <LegacyAndGroupAct />
+        <FourPillarsScrollAct />
+        <LandmarkProjectsScrollAct />
+      </div>
       <AlliancesFinaleAct />
     </div>
   );

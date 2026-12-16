@@ -146,9 +146,9 @@ export default function ProductExecutionGuide({ product }) {
     <section
       id="section-methodology"
       ref={sectionRef}
-      className="relative h-[280vh] bg-[#f5f7fa] border-y border-slate-200/80"
+      className="relative py-12 lg:py-0 lg:h-[280vh] bg-[#f5f7fa] border-y border-slate-200/80"
     >
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col justify-center pt-16 pb-6">
+      <div className="lg:sticky lg:top-0 lg:h-[100dvh] w-full lg:overflow-hidden flex flex-col justify-center lg:pt-16 lg:pb-6">
         {/* Top Scroll-Driven Hydro Progress Bar */}
         <motion.div
           aria-hidden="true"

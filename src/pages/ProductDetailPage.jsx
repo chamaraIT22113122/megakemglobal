@@ -47,8 +47,18 @@ const PERF_SCORES = [98, 96, 95, 99];
 function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
   const sectionRef = useRef(null);
   const [beat, setBeat] = useState(0);
-  const [copiedSpec, setCopiedSpec] = useState(false);
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
 
   useEffect(() => {
     setActiveZoneIdx(0);
@@ -94,9 +104,9 @@ function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
     <section
       id="section-performance-zones"
       ref={sectionRef}
-      className="relative h-[260vh] bg-[#041220] text-white"
+      className="relative py-12 lg:py-0 lg:h-[260vh] bg-[#041220] text-white"
     >
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col justify-between bg-gradient-to-br from-[#041220] via-[#0a2c4a] to-[#0d446c]">
+      <div className="lg:sticky lg:top-0 lg:h-[100dvh] w-full lg:overflow-hidden flex flex-col justify-between bg-gradient-to-br from-[#041220] via-[#0a2c4a] to-[#0d446c]">
         {/* Architectural blueprint grid + ambient hydrophobic glow */}
         <div className="absolute inset-0 bg-architectural-grid opacity-25 pointer-events-none" />
         <motion.div
@@ -112,8 +122,8 @@ function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
           className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#05c3f5] via-[#bdd630] to-[#05c3f5] z-30"
         />
 
-        {/* Top Sub-Header Switcher */}
-        <div className="relative z-20 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 pt-20 sm:pt-22 flex items-center justify-between gap-3">
+        {/* Top Sub-Header Switcher (desktop only — mobile stacks both beats cleanly) */}
+        <div className="hidden lg:flex relative z-20 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 pt-20 sm:pt-22 items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-mono text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#bdd630]">
             <span className="w-6 h-[2px] bg-[#05c3f5]" />
             <span>Act 03 • {beat === 0 ? 'Engineering Performance' : 'Recommended Application Areas'}</span>
@@ -138,17 +148,16 @@ function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
           </div>
         </div>
 
-        {/* Center Cross-Fading Beats */}
-        <div className="relative z-10 flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        {/* Center Cross-Fading Beats (Stacked cleanly on mobile) */}
+        <div className="relative z-10 flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-center gap-10 lg:gap-0">
           {/* BEAT A: ENGINEERING PERFORMANCE */}
           <motion.div
-            style={{
-              opacity: beatAOpacity,
-              y: beatAY,
-              scale: beatAScale,
-              pointerEvents: beat === 0 ? 'auto' : 'none',
-            }}
-            className="absolute inset-x-4 sm:inset-x-6 lg:inset-x-8 space-y-5"
+            style={
+              isDesktop
+                ? { opacity: beatAOpacity, y: beatAY, scale: beatAScale, pointerEvents: beat === 0 ? 'auto' : 'none' }
+                : undefined
+            }
+            className="lg:absolute lg:inset-x-8 space-y-5"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
@@ -202,13 +211,12 @@ function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
 
           {/* BEAT B: RECOMMENDED APPLICATION AREAS */}
           <motion.div
-            style={{
-              opacity: beatBOpacity,
-              y: beatBY,
-              scale: beatBScale,
-              pointerEvents: beat === 1 ? 'auto' : 'none',
-            }}
-            className="absolute inset-x-4 sm:inset-x-6 lg:inset-x-8 space-y-5"
+            style={
+              isDesktop
+                ? { opacity: beatBOpacity, y: beatBY, scale: beatBScale, pointerEvents: beat === 1 ? 'auto' : 'none' }
+                : undefined
+            }
+            className="lg:absolute lg:inset-x-8 space-y-5"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
@@ -302,6 +310,17 @@ function EstimatorAndSpecsAct({ product, toggleCompare, isInCompare }) {
   const sectionRef = useRef(null);
   const [beat, setBeat] = useState(0);
   const [copiedSpec, setCopiedSpec] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
   const [unit, setUnit] = useState('m2');
   const [coats, setCoats] = useState(() => Number(product?.defaultCoats) || 2);
 
@@ -437,17 +456,17 @@ function EstimatorAndSpecsAct({ product, toggleCompare, isInCompare }) {
     <section
       id="section-estimator-specs"
       ref={sectionRef}
-      className="relative h-[240vh] bg-[#f3f7fb]"
+      className="relative py-12 lg:py-0 lg:h-[240vh] bg-[#f3f7fb]"
     >
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col justify-between">
+      <div className="lg:sticky lg:top-0 lg:h-[100dvh] w-full lg:overflow-hidden flex flex-col justify-between">
         <motion.div
           aria-hidden="true"
           style={{ scaleX: barScaleX, transformOrigin: '0% 50%' }}
           className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#0d446c] via-[#05c3f5] to-[#bdd630] z-30"
         />
 
-        {/* Top Switcher */}
-        <div className="relative z-20 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 pt-20 sm:pt-22 flex items-center justify-between gap-3">
+        {/* Top Switcher (desktop only — mobile stacks Estimator & Specs cleanly) */}
+        <div className="hidden lg:flex relative z-20 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 pt-20 sm:pt-22 items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-mono text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#194da0]">
             <span className="w-6 h-[2px] bg-[#bdd630]" />
             <span>Act 04 • {beat === 0 ? 'Instant Quantity Estimator' : 'Technical Specifications & Turnkey'}</span>
@@ -472,16 +491,16 @@ function EstimatorAndSpecsAct({ product, toggleCompare, isInCompare }) {
           </div>
         </div>
 
-        {/* Center Cross-Fading Beats */}
-        <div className="relative z-10 flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        {/* Center Cross-Fading Beats (Stacked cleanly on mobile) */}
+        <div className="relative z-10 flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-center gap-8 lg:gap-0">
           {/* BEAT A: INSTANT QUANTITY ESTIMATOR */}
           <motion.div
-            style={{
-              opacity: beatAOpacity,
-              y: beatAY,
-              pointerEvents: beat === 0 ? 'auto' : 'none',
-            }}
-            className="absolute inset-x-4 sm:inset-x-6 lg:inset-x-8 rounded-[28px] bg-white border border-slate-200/90 p-5 sm:p-8 shadow-xl space-y-4"
+            style={
+              isDesktop
+                ? { opacity: beatAOpacity, y: beatAY, pointerEvents: beat === 0 ? 'auto' : 'none' }
+                : undefined
+            }
+            className="lg:absolute lg:inset-x-8 rounded-[24px] sm:rounded-[28px] bg-white border border-slate-200/90 p-5 sm:p-8 shadow-xl space-y-4"
           >
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -732,12 +751,12 @@ function EstimatorAndSpecsAct({ product, toggleCompare, isInCompare }) {
 
           {/* BEAT B: OFFICIAL SPECIFICATIONS & TURNKEY ENGINEERING */}
           <motion.div
-            style={{
-              opacity: beatBOpacity,
-              y: beatBY,
-              pointerEvents: beat === 1 ? 'auto' : 'none',
-            }}
-            className="absolute inset-x-4 sm:inset-x-6 lg:inset-x-8 space-y-4"
+            style={
+              isDesktop
+                ? { opacity: beatBOpacity, y: beatBY, pointerEvents: beat === 1 ? 'auto' : 'none' }
+                : undefined
+            }
+            className="lg:absolute lg:inset-x-8 space-y-4"
           >
             <div className="rounded-[28px] bg-white border border-slate-200/90 p-6 sm:p-8 shadow-xl space-y-5">
               <div>
@@ -1003,7 +1022,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="bg-white overflow-x-clip relative">
+    <div className="bg-white overflow-x-clip relative pb-16 md:pb-0">
 
       {/* HOME-PAGE-STYLE RIGHT-SIDE ACT RAIL */}
       <nav

@@ -355,10 +355,11 @@ export default function BuildingScrollTour() {
       scrollTriggerRef.current = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: '+=6200',
+        end: () => (window.innerWidth < 768 ? '+=2600' : '+=6200'),
         pin: true,
         scrub: true,
         anticipatePin: 1,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           const nextFrame = self.progress * (TOTAL_FRAMES - 1);
           targetFrameRef.current = nextFrame;

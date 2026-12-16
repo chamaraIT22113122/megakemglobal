@@ -102,14 +102,14 @@ export default function Layout() {
       <HydroInteractiveOverlay />
       <ProductCompareDrawer />
 
-      {/* Official Circular Floating WhatsApp Icon */}
+      {/* Official Circular Floating WhatsApp Icon (hidden on mobile product pages where the bottom sticky bar already includes WhatsApp) */}
       <a
         href={BRAND.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         title="Chat with Megakem on WhatsApp"
         aria-label="Chat with Megakem on WhatsApp"
-        className="fixed bottom-8 right-4 sm:bottom-9 sm:right-6 z-40 group w-11 h-11 rounded-full bg-[#25D366] hover:bg-[#1fb858] border-2 border-white/85 text-white flex items-center justify-center shadow-[0_12px_28px_-8px_rgba(37,211,102,0.65)] hover:-translate-y-0.5 hover:scale-105 transition-all"
+        className={`${pathname.startsWith('/product/') ? 'hidden md:flex' : 'flex'} fixed bottom-8 right-4 sm:bottom-9 sm:right-6 z-40 group w-11 h-11 rounded-full bg-[#25D366] hover:bg-[#1fb858] border-2 border-white/85 text-white items-center justify-center shadow-[0_12px_28px_-8px_rgba(37,211,102,0.65)] hover:-translate-y-0.5 hover:scale-105 transition-all`}
       >
         <svg
           viewBox="0 0 32 32"

@@ -9,6 +9,7 @@ import { getAllProducts } from '../data/productCatalog';
 import { subscribeCms } from '../data/cmsStore';
 import { useCompare } from '../context/CompareContext';
 import { useLanguage } from '../context/LanguageContext';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 export default function OurProductsPage() {
   const { toggleCompare, isInCompare } = useCompare();
@@ -35,6 +36,33 @@ export default function OurProductsPage() {
   useEffect(() => {
     return subscribeCms(() => setProducts(getAllProducts()));
   }, []);
+
+  const catalogJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Megakem Construction Chemicals & Waterproofing Product Catalog',
+      numberOfItems: products.length,
+      itemListElement: products.slice(0, 40).map((p, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: `https://megakemglobal.com/product/${p.id}`,
+        name: p.name,
+      })),
+    }),
+    [products]
+  );
+
+  usePageSEO({
+    title: 'Our Products (77+ Waterproofing, Tile Adhesives & Construction Chemicals) — MEGAKEM',
+    description:
+      'Explore all Megakem construction chemicals in Sri Lanka: waterproofing membranes, Megalastic Super 540, Megaproof Hi-Build, tile adhesives, grouts, sealants, epoxy flooring & TDS PDFs.',
+    keywords:
+      'Megakem products, waterproofing paint Sri Lanka, Megalastic Super 540, Megaproof Hi-Build, Megabond tile adhesive, MegaTitanium, construction chemicals Sri Lanka',
+    image: '/assets/images/services/07-industrial-flooring.jpg',
+    canonicalPath: '/our-products',
+    jsonLd: catalogJsonLd,
+  });
 
   const categories = useMemo(
     () => ['All', ...new Set(products.map((p) => p.category))],

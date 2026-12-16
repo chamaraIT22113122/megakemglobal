@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Phone, Paintbrush } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { Reveal, HydroSection } from '../components/MotionReveal';
 import { MEGAKEM_SERVICES_LAB } from '../components/ServiceMotionLab';
 import { useLanguage } from '../context/LanguageContext';
+import { usePageSEO } from '../hooks/usePageSEO';
 import { SERVICE_ADVANTAGES, BRAND } from '../data/siteData';
 
 const EXTERNAL_WALL_SERVICE = {
@@ -23,8 +25,61 @@ const EXTERNAL_WALL_SERVICE = {
 
 export default function OurServicesPage() {
   const { t } = useLanguage();
-  const allServices = [...MEGAKEM_SERVICES_LAB, EXTERNAL_WALL_SERVICE];
+  const allServices = useMemo(() => [...MEGAKEM_SERVICES_LAB, EXTERNAL_WALL_SERVICE], []);
   const flagship = allServices[0];
+
+  const servicesJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ItemList',
+          name: 'Megakem Engineering Services — Sri Lanka & Maldives',
+          itemListElement: allServices.map((s, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            item: {
+              '@type': 'Service',
+              name: s.title,
+              serviceType: s.shortName,
+              description: s.description,
+              provider: {
+                '@type': 'Organization',
+                name: 'Megakem Engineering (Pvt) Ltd',
+                url: 'https://megakemglobal.com',
+              },
+              areaServed: ['Sri Lanka', 'Maldives'],
+            },
+          })),
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'What waterproofing and structural engineering services does Megakem offer in Sri Lanka and the Maldives?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Megakem Engineering delivers 8 specialized divisions: Advanced Waterproofing, Concrete Repair & Anti-Corrosion, Structural Diagnostics (MCS), Geotechnical Solutions, Passive Fire Protection, CFRP Structural Retrofitting, Industrial Epoxy Flooring, and External Wall Coatings with up to 10-year engineering warranties.',
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    [allServices]
+  );
+
+  usePageSEO({
+    title: '8 Core Waterproofing & Engineering Services — MEGAKEM Sri Lanka & Maldives',
+    description:
+      'ISO 9001:2015 certified waterproofing, concrete repair, CFRP retrofitting, industrial flooring, passive fire protection & geotechnical engineering across Sri Lanka and the Maldives.',
+    keywords:
+      'waterproofing services Sri Lanka, roof waterproofing Colombo, concrete repair Sri Lanka, industrial epoxy flooring, passive fire protection, CFRP retrofitting, Megakem Engineering',
+    image: '/assets/images/services/01-advanced-waterproofing.jpg',
+    canonicalPath: '/our-services',
+    jsonLd: servicesJsonLd,
+  });
 
   return (
     <div className="bg-white">

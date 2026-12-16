@@ -65,6 +65,9 @@ import {
   deleteSubmission,
   isAdminLoggedIn,
   setAdminLoggedIn,
+  authenticateAdmin,
+  pushFullCmsBundleToRemote,
+  isRemoteBackendConfigured,
   exportAllCmsJson,
   importAllCmsJson,
   resetAllCmsData,
@@ -176,17 +179,14 @@ export default function AdminPage() {
     setTimeout(() => setToast(''), 3200);
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (
-      email.trim().toLowerCase() === 'admin@megakemglobal.com' &&
-      password.trim() === 'Megakem@2026'
-    ) {
-      setAdminLoggedIn(true);
+    const res = await authenticateAdmin(email, password);
+    if (res.ok) {
       setAuthed(true);
       setAuthError('');
     } else {
-      setAuthError('Invalid credentials. Use admin@megakemglobal.com / Megakem@2026');
+      setAuthError(res.error || 'Invalid credentials.');
     }
   };
 

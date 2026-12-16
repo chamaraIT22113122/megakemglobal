@@ -12,21 +12,92 @@ const KEYS = {
   SUBMISSIONS: 'megakem_cms_submissions_v1',
   ANALYTICS: 'megakem_demand_analytics_v1',
   AUTH: 'megakem_admin_auth_v1',
+  AUTH_TOKEN: 'megakem_admin_jwt_v1',
 };
 
 const EVENT_NAME = 'megakem-cms-updated';
 const WEBSITE_API_URL = (import.meta.env?.VITE_WEBSITE_API_URL || '').replace(/\/+$/, '');
 
-function syncToIsolatedWebsiteDb(endpoint, payload) {
+export function getAdminToken() {
+  try {
+    return localStorage.getItem(KEYS.AUTH_TOKEN) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function isRemoteBackendConfigured() {
+  return Boolean(WEBSITE_API_URL);
+}
+
+function syncToIsolatedWebsiteDb(endpoint, payload, method = 'POST') {
   if (!WEBSITE_API_URL) return;
   try {
+    const token = getAdminToken();
     fetch(`${WEBSITE_API_URL}${endpoint}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(payload),
     }).catch(() => {
       // Offline / static host fallback — localStorage already saved safely
     });
+  } catch {
+    // ignore
+  }
+}
+
+export async function authenticateAdmin(email, password) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPass = String(password || '').trim();
+  if (WEBSITE_API_URL) {
+    try {
+      const res = await fetch(`${WEBSITE_API_URL}/api/web/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, password: cleanPass }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.token) {
+        return { ok: false, error: data.error || 'Invalid credentials' };
+      }
+      localStorage.setItem(KEYS.AUTH_TOKEN, data.token);
+      setAdminLoggedIn(true);
+      return { ok: true, mode: 'jwt-backend' };
+    } catch {
+      return { ok: false, error: 'Cannot reach Megakem Web API server.' };
+    }
+  }
+  // Local static fallback when VITE_WEBSITE_API_URL is not configured
+  if (cleanEmail === 'admin@megakemglobal.com' && cleanPass === 'Megakem@2026') {
+    setAdminLoggedIn(true);
+    return { ok: true, mode: 'local-preview' };
+  }
+  return { ok: false, error: 'Invalid credentials. Use admin@megakemglobal.com / Megakem@2026' };
+}
+
+export async function hydrateCmsFromRemote() {
+  if (!WEBSITE_API_URL) return false;
+  try {
+    const res = await fetch(`${WEBSITE_API_URL}/api/web/cms/bundle`);
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data?.ok && data.bundle) {
+      importAllCmsJson(JSON.stringify(data.bundle));
+      return true;
+    }
+  } catch {
+    // offline fallback
+  }
+  return false;
+}
+
+export function pushFullCmsBundleToRemote() {
+  if (!WEBSITE_API_URL || !getAdminToken()) return;
+  try {
+    syncToIsolatedWebsiteDb('/api/web/cms/bundle', JSON.parse(exportAllCmsJson()), 'PUT');
   } catch {
     // ignore
   }
@@ -492,6 +563,11 @@ export function isAdminLoggedIn() {
 }
 
 export function setAdminLoggedIn(val) {
+  if (!val) {
+    try {
+      localStorage.removeItem(KEYS.AUTH_TOKEN);
+    } catch {}
+  }
   writeJson(KEYS.AUTH, Boolean(val));
 }
 

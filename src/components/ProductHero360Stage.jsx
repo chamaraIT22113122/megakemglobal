@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'framer-motion';
 import {
   ArrowLeft,
   FileDown,
@@ -22,15 +22,6 @@ const BEATS = [
   { id: 0, label: '01 Podium Reveal', target: 0.02 },
   { id: 1, label: '02 360° Showcase', target: 0.44 },
   { id: 2, label: '03 Technical Dossier', target: 0.86 },
-];
-
-const HYDRO_MOTES = [
-  { left: '14%', top: '26%', size: 6, delay: 0, dur: 5.2, color: '#05c3f5' },
-  { left: '84%', top: '22%', size: 8, delay: 0.8, dur: 6.4, color: '#bdd630' },
-  { left: '22%', top: '72%', size: 5, delay: 1.4, dur: 5.8, color: '#05c3f5' },
-  { left: '78%', top: '68%', size: 7, delay: 0.4, dur: 6.0, color: '#05c3f5' },
-  { left: '34%', top: '34%', size: 4, delay: 2.0, dur: 4.8, color: '#bdd630' },
-  { left: '66%', top: '38%', size: 5, delay: 1.1, dur: 5.5, color: '#38bdf8' },
 ];
 
 export default function ProductHero360Stage({ product }) {
@@ -72,6 +63,46 @@ export default function ProductHero360Stage({ product }) {
   const dragStartX = useRef(null);
   const dragBaseSpin = useRef(0);
 
+  // Quick 360° intro spin immediately when a product page opens
+  useEffect(() => {
+    setManualSpin(0);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setManualSpin(360);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [product.id]);
+
+  // Mouse-reactive studio lighting & 3D depth parallax (pure GPU MotionValues, zero re-renders)
+  const rawMouseX = useMotionValue(0);
+  const rawMouseY = useMotionValue(0);
+  const smoothMouseX = useSpring(rawMouseX, { stiffness: 110, damping: 20, mass: 0.4 });
+  const smoothMouseY = useSpring(rawMouseY, { stiffness: 110, damping: 20, mass: 0.4 });
+  const mouseTiltY = useTransform(smoothMouseX, [-1, 1], [-8, 8]);
+  const mouseTiltX = useTransform(smoothMouseY, [-1, 1], [5, -5]);
+  const beamShiftX = useTransform(smoothMouseX, [-1, 1], [-24, 24]);
+  const beamSkewX = useTransform(smoothMouseX, [-1, 1], [6, -6]);
+  const sheenX = useTransform(smoothMouseX, [-1, 1], [-40, 40]);
+
+  const handleStageMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    rawMouseX.set(Math.max(-1, Math.min(1, nx)));
+    rawMouseY.set(Math.max(-1, Math.min(1, ny)));
+  };
+
+  const handleStageMouseLeave = () => {
+    rawMouseX.set(0);
+    rawMouseY.set(0);
+  };
+
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ['start start', 'end end'],
@@ -91,22 +122,35 @@ export default function ProductHero360Stage({ product }) {
     });
   }, [scrollYProgress]);
 
-  // Immersive scroll choreography:
-  // 0.00 -> 0.25: Product rests on glowing studio podium dead-center under overhead spotlight
-  // 0.20 -> 0.78: Product rotates a full 360° while podium + spotlight glide smoothly to the right
-  // 0.38 -> 0.68: Technical Dossier glides in cleanly on the left with zero overlap
-  const scrollRotateY = useTransform(smooth, [0.04, 0.84], [0, 360]);
-  const scrollRotateX = useTransform(smooth, [0, 0.45, 0.9], [3, -4, 2]);
-  const stageX = useTransform(smooth, [0.22, 0.78], ['0%', '28%']);
-  const stageScale = useTransform(smooth, [0, 0.3, 0.8], [0.98, 1.06, 0.9]);
-  const ringRotate = useTransform(smooth, [0, 1], [0, 260]);
-  const motesY = useTransform(smooth, [0, 1], [24, -48]);
+  // Hydro-Portal Teleport Scroll Choreography:
+  // 0.00 -> 0.08: Product lands dead-center with hydro-ripple shockwave + quick 360° intro spin
+  // 0.08 -> 0.25: Spotlight narrows, cyan/lime scan-line sweeps DOWN, product dissolves into luminous droplets (blur + fade)
+  // 0.26 -> 0.31: While invisible, podium teleports cleanly to the right-side corner (28%)
+  // 0.33 -> 0.60: Scan-line sweeps UP, hydro-ripple pulses, product re-materializes & spins 360° in the right-side corner
+  const stageOpacity = useTransform(smooth, [0, 0.08, 0.24, 0.33, 0.52, 1], [1, 1, 0, 0, 1, 1]);
+  const stageX = useTransform(smooth, [0, 0.26, 0.31, 1], ['0%', '0%', '28%', '28%']);
+  const stageScale = useTransform(smooth, [0, 0.08, 0.24, 0.33, 0.54, 1], [1, 1, 0.86, 0.84, 0.94, 0.94]);
+  const productFilter = useTransform(
+    smooth,
+    [0, 0.08, 0.24, 0.33, 0.52, 1],
+    ['blur(0px)', 'blur(0px)', 'blur(10px)', 'blur(10px)', 'blur(0px)', 'blur(0px)']
+  );
+  const scrollRotateX = useTransform(smooth, [0, 0.34, 0.54, 0.9], [2, 0, -2, 1]);
+  const ringRotate = useTransform(smooth, [0, 1], [0, 180]);
 
-  const introOpacity = useTransform(smooth, [0, 0.2, 0.34], [1, 1, 0]);
-  const introY = useTransform(smooth, [0, 0.34], [0, -34]);
+  // Overhead Spotlight Beam narrowing & pulsing during teleport
+  const beamScaleX = useTransform(smooth, [0, 0.08, 0.22, 0.35, 0.55, 1], [1, 1, 0.36, 0.36, 1, 1]);
+  const beamOpacity = useTransform(smooth, [0, 0.08, 0.20, 0.27, 0.36, 0.55, 1], [0.3, 0.3, 0.75, 0.15, 0.78, 0.32, 0.3]);
 
-  const infoOpacity = useTransform(smooth, [0.38, 0.64, 1], [0, 1, 1]);
-  const infoX = useTransform(smooth, [0.38, 0.64], [-42, 0]);
+  // Podium Hydro-Ripple Ring on Right-Side Re-Materialization
+  const portalRippleOpacity = useTransform(smooth, [0.32, 0.40, 0.56], [0, 0.85, 0]);
+  const portalRippleScale = useTransform(smooth, [0.32, 0.56], [0.45, 1.85]);
+
+  const introOpacity = useTransform(smooth, [0, 0.08, 0.22], [1, 1, 0]);
+  const introY = useTransform(smooth, [0, 0.24], [0, -28]);
+
+  const infoOpacity = useTransform(smooth, [0.34, 0.52, 1], [0, 1, 1]);
+  const infoX = useTransform(smooth, [0.34, 0.52], [-36, 0]);
 
   const jumpToBeat = (target) => {
     if (!stageRef.current) return;
@@ -139,33 +183,35 @@ export default function ProductHero360Stage({ product }) {
 
   return (
     <section ref={stageRef} className="relative h-[290vh] bg-[#030d18] text-white">
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col justify-between bg-[radial-gradient(ellipse_at_50%_38%,#0f4574_0%,#07213b_46%,#030d18_100%)]">
+      <div
+        onMouseMove={handleStageMouseMove}
+        onMouseLeave={handleStageMouseLeave}
+        className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col justify-between bg-[radial-gradient(ellipse_at_50%_38%,#0f4574_0%,#07213b_46%,#030d18_100%)]"
+      >
         {/* Architectural blueprint grid */}
         <div className="absolute inset-0 bg-architectural-grid opacity-20 pointer-events-none" />
 
-        {/* Floating Hydrophobic Ambient Light Motes (Parallax on scroll) */}
-        <motion.div
-          aria-hidden="true"
-          style={{ y: motesY }}
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          {HYDRO_MOTES.map((m, idx) => (
-            <motion.span
-              key={idx}
-              animate={{ y: [0, -18, 0], opacity: [0.25, 0.75, 0.25] }}
-              transition={{ duration: m.dur, delay: m.delay, repeat: Infinity, ease: 'easeInOut' }}
-              style={{
-                left: m.left,
-                top: m.top,
-                width: m.size,
-                height: m.size,
-                backgroundColor: m.color,
-                boxShadow: `0 0 18px 3px ${m.color}`,
-              }}
-              className="absolute rounded-full"
-            />
-          ))}
-        </motion.div>
+        {/* Lite Atmospheric Studio Smoke / Low-Lying Mist (subtle slow horizontal drift) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] overflow-hidden z-[5]">
+          <motion.div
+            animate={{ x: ['-6%', '6%', '-6%'], opacity: [0.16, 0.24, 0.16] }}
+            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-16 -left-[15%] w-[85%] h-64 rounded-full blur-3xl"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 60%, rgba(186,230,253,0.32) 0%, rgba(5,195,245,0.12) 45%, transparent 75%)',
+            }}
+          />
+          <motion.div
+            animate={{ x: ['7%', '-7%', '7%'], opacity: [0.12, 0.2, 0.12] }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-12 -right-[15%] w-[80%] h-56 rounded-full blur-3xl"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 65%, rgba(224,242,254,0.28) 0%, rgba(25,77,160,0.16) 50%, transparent 78%)',
+            }}
+          />
+        </div>
 
         {/* TOP BAR: Clean Breadcrumbs below Fixed Navbar */}
         <div className="relative z-30 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 pt-20 sm:pt-22 flex items-center justify-between gap-3">
@@ -419,50 +465,62 @@ export default function ProductHero360Stage({ product }) {
             </div>
           </motion.div>
 
-          {/* FLOATING 3D PRODUCT + ILLUMINATED ARCHITECTURAL STUDIO PODIUM */}
+          {/* FLOATING 3D PRODUCT + ILLUMINATED ARCHITECTURAL STUDIO PODIUM (HYDRO-PORTAL TELEPORT) */}
           <motion.div
             style={{
               x: stageX,
-              scale: stageScale,
               perspective: 1400,
             }}
             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-18 sm:pt-24 z-10 lg:z-20"
           >
             <div className="pointer-events-auto relative flex flex-col items-center justify-center">
-              {/* Overhead Volumetric Studio Spotlight Cone */}
-              <div
+              {/* Overhead Volumetric Studio Spotlight Beam (mouse-reactive + narrows during teleport) */}
+              <motion.div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-44 left-1/2 -translate-x-1/2 w-[300px] sm:w-[390px] h-[380px] opacity-30 blur-2xl"
                 style={{
+                  scaleX: beamScaleX,
+                  opacity: beamOpacity,
+                  x: beamShiftX,
+                  skewX: beamSkewX,
                   background:
-                    'linear-gradient(180deg, rgba(5,195,245,0.45) 0%, rgba(25,77,160,0.18) 60%, transparent 100%)',
-                  clipPath: 'polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%)',
+                    'linear-gradient(180deg, rgba(5,195,245,0.65) 0%, rgba(189,214,48,0.22) 55%, transparent 100%)',
+                  clipPath: 'polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%)',
                 }}
+                className="pointer-events-none absolute -top-44 left-1/2 -translate-x-1/2 w-[300px] sm:w-[390px] h-[400px] blur-2xl"
               />
 
               {/* Rotating Orbital Telemetry Halo */}
               <motion.div
                 aria-hidden="true"
-                style={{ rotate: ringRotate }}
+                style={{ rotate: ringRotate, opacity: stageOpacity, scale: stageScale }}
                 className="pointer-events-none absolute -top-6 w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] rounded-full border border-dashed border-[#05c3f5]/30"
               />
 
-              {/* 3D Scroll-Rotating + Drag-Interactive Product Cutout */}
+              {/* 3D Product Cutout (mouse-reactive 3D tilt, quick intro spin on open, smooth fade-in at corner) */}
               <motion.div
                 style={{
-                  rotateY: scrollRotateY,
-                  rotateX: scrollRotateX,
+                  opacity: stageOpacity,
+                  scale: stageScale,
+                  filter: productFilter,
+                  rotateX: mouseTiltX,
+                  rotateY: mouseTiltY,
                   transformStyle: 'preserve-3d',
                 }}
                 className="relative z-20"
               >
                 <motion.div
+                  key={`intro-${product.id}`}
+                  initial={{ y: -28, opacity: 0, scale: 0.92 }}
                   animate={{
                     rotateY: manualSpin,
                     y: [0, -7, 0],
+                    opacity: 1,
+                    scale: 1,
                   }}
                   transition={{
-                    rotateY: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+                    opacity: { duration: 0.45, ease: 'easeOut' },
+                    scale: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+                    rotateY: { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
                     y: { duration: 4.0, repeat: Infinity, ease: 'easeInOut' },
                   }}
                   style={{ transformStyle: 'preserve-3d' }}
@@ -487,25 +545,86 @@ export default function ProductHero360Stage({ product }) {
                 </motion.div>
               </motion.div>
 
-              {/* ARCHITECTURAL 3D ILLUMINATED DISPLAY PODIUM */}
-              <div
+              {/* ARCHITECTURAL 3D ILLUMINATED DISPLAY PODIUM + HYDRO-RIPPLE SHOCKWAVES */}
+              <motion.div
                 aria-hidden="true"
+                style={{ opacity: stageOpacity, scale: stageScale }}
                 className="relative -mt-4 sm:-mt-5 flex flex-col items-center pointer-events-none select-none z-10"
               >
-                {/* Soft Contact Shadow directly under product on podium top */}
-                <div className="relative z-30 w-36 sm:w-48 h-4 rounded-full bg-black/75 blur-md translate-y-2.5" />
+                {/* Intro Drop-In Hydro-Ripple Shockwave (plays on page open) */}
+                <motion.span
+                  key={`ripple-a-${product.id}`}
+                  initial={{ scale: 0.35, opacity: 0.9 }}
+                  animate={{ scale: 2.0, opacity: 0 }}
+                  transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                  className="absolute top-1 w-[210px] sm:w-[270px] h-[36px] rounded-[50%] border-2 border-[#05c3f5] shadow-[0_0_24px_rgba(5,195,245,0.75)]"
+                />
+                <motion.span
+                  key={`ripple-b-${product.id}`}
+                  initial={{ scale: 0.35, opacity: 0.75 }}
+                  animate={{ scale: 2.25, opacity: 0 }}
+                  transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
+                  className="absolute top-1 w-[210px] sm:w-[270px] h-[36px] rounded-[50%] border border-[#bdd630] shadow-[0_0_20px_rgba(189,214,48,0.65)]"
+                />
 
-                {/* Podium Top Elliptical Reflective Deck */}
+                {/* Scroll-Triggered Re-Materialization Hydro-Ripple Ring (right-side corner) */}
+                <motion.span
+                  style={{ scale: portalRippleScale, opacity: portalRippleOpacity }}
+                  className="absolute top-1 w-[210px] sm:w-[270px] h-[36px] rounded-[50%] border-2 border-[#05c3f5] shadow-[0_0_26px_rgba(5,195,245,0.85)]"
+                />
+
+                {/* Soft Breathing Contact Shadow synchronized with product float */}
+                <motion.div
+                  animate={{ scaleX: [1, 0.9, 1], opacity: [0.8, 0.56, 0.8] }}
+                  transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut' }}
+                  className="relative z-30 w-36 sm:w-48 h-4 rounded-full bg-black/80 blur-md translate-y-2.5"
+                />
+
+                {/* Podium Top Elliptical Reflective Glass Deck + Realistic Product Mirror Reflection */}
                 <div
-                  className="relative z-20 w-[230px] sm:w-[300px] h-[44px] sm:h-[54px] rounded-[50%] border border-[#05c3f5]/60 shadow-[0_0_32px_rgba(5,195,245,0.35),inset_0_2px_14px_rgba(255,255,255,0.28)]"
+                  className="relative z-20 w-[230px] sm:w-[300px] h-[44px] sm:h-[54px] rounded-[50%] border border-[#05c3f5]/65 overflow-hidden shadow-[0_0_32px_rgba(5,195,245,0.35),inset_0_2px_14px_rgba(255,255,255,0.3)]"
                   style={{
                     background:
                       'radial-gradient(ellipse at 50% 45%, rgba(25,77,160,0.88) 0%, rgba(13,68,108,0.94) 55%, rgba(4,18,32,0.98) 100%)',
                   }}
                 >
+                  {/* Mouse-reactive specular gloss sheen sweeping across the glass deck */}
+                  <motion.div
+                    style={{ x: sheenX }}
+                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(255,255,255,0.28)_0%,transparent_62%)]"
+                  />
+
+                  {/* Realistic Softly-Masked Glass Reflection of Product */}
+                  <div
+                    className="absolute inset-x-0 -top-2 flex justify-center pointer-events-none opacity-35 blur-[1.2px]"
+                    style={{
+                      transform: 'scaleY(-0.42)',
+                      maskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 85%)',
+                      WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 85%)',
+                    }}
+                  >
+                    <img
+                      src={transparentSrc}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-[110px] sm:h-[135px] w-auto object-contain"
+                    />
+                  </div>
+
                   {/* Inner Lime Accent Ring */}
                   <div className="absolute inset-[6px] rounded-[50%] border border-[#bdd630]/35" />
                 </div>
+
+                {/* Lite Wispy Mist Curling Around Podium Base */}
+                <motion.div
+                  animate={{ x: [-18, 18, -18], opacity: [0.22, 0.36, 0.22] }}
+                  transition={{ duration: 9.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="absolute -bottom-3 w-[320px] sm:w-[420px] h-14 rounded-full blur-2xl pointer-events-none z-20"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at 50% 50%, rgba(224,242,254,0.34) 0%, rgba(5,195,245,0.15) 55%, transparent 78%)',
+                  }}
+                />
 
                 {/* Podium Cylindrical Metallic Body */}
                 <div
@@ -525,7 +644,7 @@ export default function ProductHero360Stage({ product }) {
 
                 {/* Floor Ambient Cyan/Navy Bounce Glow */}
                 <div className="w-[270px] sm:w-[350px] h-7 -mt-3 rounded-full bg-[#05c3f5]/20 blur-xl" />
-              </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>

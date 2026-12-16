@@ -39,24 +39,40 @@
       rel="stylesheet"
     />
 
-    <!-- Google Organization Rich Snippet (JSON-LD) -->
+    <!-- Google Organization, LocalBusiness & WebSite Rich Snippet (JSON-LD) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "MEGAKEM — Megakem Lanka (Pvt) Ltd & Megakem Engineering (Pvt) Ltd",
-        "url": "https://megakemglobal.com",
-        "logo": "https://megakemglobal.com/assets/images/logo-color.png",
-        "description": "Sri Lanka's Leading Manufacturer and Applicator of Construction Chemicals and Coatings, member of Wardena Venture Holdings.",
-        "telephone": "+94-777-535-755",
-        "email": "info@megakemglobal.com",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "No. 600, Welikada-Nawala Road",
-          "addressLocality": "Sri Jayawardenepura Kotte",
-          "addressCountry": "LK"
-        },
-        "areaServed": ["Sri Lanka", "Maldives"]
+        "@graph": [
+          {
+            "@type": ["Organization", "LocalBusiness"],
+            "name": "MEGAKEM — Megakem Lanka (Pvt) Ltd & Megakem Engineering (Pvt) Ltd",
+            "url": "https://megakemglobal.com",
+            "logo": "https://megakemglobal.com/assets/images/logo-color.png",
+            "image": "https://megakemglobal.com/assets/images/services/00-aerial-drone-full-building.jpg",
+            "description": "Sri Lanka's Leading Manufacturer and Applicator of Construction Chemicals and Coatings, member of Wardena Venture Holdings.",
+            "telephone": "+94-777-535-755",
+            "email": "info@megakemglobal.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "No. 600, Welikada-Nawala Road",
+              "addressLocality": "Sri Jayawardenepura Kotte",
+              "addressRegion": "Western Province",
+              "addressCountry": "LK"
+            },
+            "areaServed": ["Sri Lanka", "Maldives"]
+          },
+          {
+            "@type": "WebSite",
+            "name": "MEGAKEM Global",
+            "url": "https://megakemglobal.com",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://megakemglobal.com/our-products?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
       }
     </script>
   </head>

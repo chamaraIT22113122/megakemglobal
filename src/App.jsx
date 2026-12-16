@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import { LanguageProvider } from './context/LanguageContext';
 import { CompareProvider } from './context/CompareContext';
 import { BRAND } from './data/siteData';
+import { hydrateCmsFromRemote } from './data/cmsStore';
 
 // Route-level code splitting (vercel-react-best-practices: bundle-dynamic-imports)
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -45,6 +46,10 @@ function RouteLoader() {
 }
 
 export default function App() {
+  useEffect(() => {
+    hydrateCmsFromRemote();
+  }, []);
+
   return (
     <LanguageProvider>
       <CompareProvider>

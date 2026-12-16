@@ -16,6 +16,8 @@ import {
   Package,
   Compass,
   Gauge,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { getProductDetails } from '../data/productCatalog';
 import { getProductCutout } from '../data/cutoutMap';
@@ -25,6 +27,7 @@ import { useCompare } from '../context/CompareContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import ProductHero360Stage from '../components/ProductHero360Stage';
 import ProductExecutionGuide from '../components/ProductExecutionGuide';
+import ProductWhereToBuy from '../components/ProductWhereToBuy';
 
 const CHAPTERS = [
   { id: 'section-hero', label: '01 360° Showcase' },
@@ -44,6 +47,7 @@ const PERF_SCORES = [98, 96, 95, 99];
 function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
   const sectionRef = useRef(null);
   const [beat, setBeat] = useState(0);
+  const [copiedSpec, setCopiedSpec] = useState(false);
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
 
   useEffect(() => {
@@ -297,6 +301,7 @@ function PerformanceAndZonesAct({ product, onJumpToEstimator }) {
 function EstimatorAndSpecsAct({ product, toggleCompare, isInCompare }) {
   const sectionRef = useRef(null);
   const [beat, setBeat] = useState(0);
+  const [copiedSpec, setCopiedSpec] = useState(false);
   const [unit, setUnit] = useState('m2');
   const [coats, setCoats] = useState(() => Number(product?.defaultCoats) || 2);
 
@@ -666,15 +671,42 @@ function EstimatorAndSpecsAct({ product, toggleCompare, isInCompare }) {
                   </div>
                 </div>
 
-                <a
-                  href={whatsappEstimateMsg}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#1fb858] transition-colors shadow-md shrink-0"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  Send Estimate to WhatsApp
-                </a>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const summary = [
+                        `MEGAKEM TECHNICAL SPEC SUMMARY`,
+                        `Product: ${product.name}`,
+                        `Category: ${product.category}`,
+                        `Pack Sizes: ${product.packSize}`,
+                        `TDS Rate: ${kgPerM2PerCoat} ${materialUnit}/m²/coat (${tdsRecommendedCoats} recommended coats)`,
+                        `1 Pack (${selectedPackLabel}) Covers: ~${onePackM2} m² (${onePackSqFt} sq.ft)`,
+                        `Current Estimate (${area} ${unit === 'm2' ? 'm²' : 'sq.ft'}, ${coats} coats): ~${totalMaterialEstimate} ${materialUnit} (${packsEstimate} × ${selectedPackLabel})`,
+                        product.tdsUrl ? `TDS PDF: ${product.tdsUrl}` : '',
+                        `Link: ${window.location.href}`,
+                      ]
+                        .filter(Boolean)
+                        .join('\n');
+                      navigator.clipboard?.writeText(summary);
+                      setCopiedSpec(true);
+                      setTimeout(() => setCopiedSpec(false), 2400);
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 px-4 py-2.5 text-xs font-extrabold text-white transition-colors cursor-pointer"
+                  >
+                    {copiedSpec ? <Check className="w-3.5 h-3.5 text-[#bdd630]" /> : <Copy className="w-3.5 h-3.5 text-[#05c3f5]" />}
+                    {copiedSpec ? 'Spec Copied!' : 'Copy Spec'}
+                  </button>
+                  <a
+                    href={whatsappEstimateMsg}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#1fb858] transition-colors shadow-md"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Send Estimate to WhatsApp
+                  </a>
+                </div>
               </div>
 
               <div className="pt-2.5 border-t border-white/15 flex flex-wrap items-center gap-1.5">
@@ -830,28 +862,103 @@ export default function ProductDetailPage() {
 
   const seoJsonLd = useMemo(() => {
     if (!product) return null;
+    const prodUrl = `https://megakemglobal.com/product/${product.id}`;
+    const absImg = product.image?.startsWith('http')
+      ? product.image
+      : `https://megakemglobal.com${product.image || ''}`;
+    const rateText = `${product.coverageRate || 1} ${product.coverageUnit || 'kg'}/m² per coat (${product.defaultCoats || 2} recommended coats)`;
+
     return {
       '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: product.name,
-      category: product.category,
-      description:
-        product.overview ||
-        `${product.name} — ISO 9001:2015 & ECO Label certified construction chemical by Megakem Lanka (Pvt) Ltd.`,
-      image: product.image,
-      brand: { '@type': 'Brand', name: 'MEGAKEM' },
-      manufacturer: {
-        '@type': 'Organization',
-        name: 'Megakem Lanka (Pvt) Ltd',
-        url: 'https://megakemglobal.com',
-      },
+      '@graph': [
+        {
+          '@type': 'Product',
+          name: product.name,
+          sku: product.productNo || product.id,
+          category: product.category,
+          description:
+            product.overview ||
+            `${product.name} — ISO 9001:2015 & ECO Label certified construction chemical by Megakem Lanka (Pvt) Ltd.`,
+          image: absImg,
+          url: prodUrl,
+          brand: { '@type': 'Brand', name: 'MEGAKEM' },
+          manufacturer: {
+            '@type': 'Organization',
+            name: 'Megakem Lanka (Pvt) Ltd',
+            url: 'https://megakemglobal.com',
+          },
+          additionalProperty: [
+            { '@type': 'PropertyValue', name: 'Pack Sizes', value: product.packSize },
+            { '@type': 'PropertyValue', name: 'TDS Coverage Rate', value: rateText },
+            { '@type': 'PropertyValue', name: 'Origin', value: product.origin },
+            { '@type': 'PropertyValue', name: 'Quality Standard', value: product.standard },
+          ],
+          offers: {
+            '@type': 'Offer',
+            availability: 'https://schema.org/InStock',
+            priceCurrency: 'LKR',
+            areaServed: ['Sri Lanka', 'Maldives'],
+            seller: { '@type': 'Organization', name: 'Megakem Lanka (Pvt) Ltd' },
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://megakemglobal.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Products', item: 'https://megakemglobal.com/our-products' },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: product.category,
+              item: `https://megakemglobal.com/products/${product.categorySlug}`,
+            },
+            { '@type': 'ListItem', position: 4, name: product.name, item: prodUrl },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: `What is the coverage rate and recommended coats for ${product.name}?`,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: product.coverageNote || `Nominal coverage for ${product.name} is ${rateText}.`,
+              },
+            },
+            {
+              '@type': 'Question',
+              name: `What pack sizes is ${product.name} available in Sri Lanka?`,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: `${product.name} is supplied in ${product.packSize} across Megakem's 89+ authorized hardware & dealership outlets island-wide.`,
+              },
+            },
+            {
+              '@type': 'Question',
+              name: `Where is ${product.name} recommended to be used?`,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: `${product.name} is engineered for ${(product.zones || []).join(', ')}.`,
+              },
+            },
+          ],
+        },
+      ],
     };
   }, [product]);
 
   usePageSEO({
-    title: product ? `${product.name} — MEGAKEM Construction Chemicals` : undefined,
-    description: product?.overview,
+    title: product ? `${product.name} (${product.packSize}) — MEGAKEM Sri Lanka` : undefined,
+    description: product
+      ? `${product.name} by Megakem: ${product.overview} Available in ${product.packSize}. ${product.coverageNote || ''}`
+      : undefined,
+    keywords: product
+      ? `${product.name}, Megakem, ${product.category}, construction chemicals Sri Lanka, waterproofing Sri Lanka, ${product.packSize}`
+      : undefined,
     image: product?.image,
+    type: 'product',
+    canonicalPath: product ? `/product/${product.id}` : undefined,
     jsonLd: seoJsonLd,
   });
 
@@ -895,22 +1002,8 @@ export default function ProductDetailPage() {
     e.currentTarget.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
   };
 
-  const productJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.overview,
-    category: product.category,
-    brand: { '@type': 'Brand', name: 'MEGAKEM' },
-    image: product.image,
-  };
-
   return (
     <div className="bg-white overflow-x-clip relative">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
-      />
 
       {/* HOME-PAGE-STYLE RIGHT-SIDE ACT RAIL */}
       <nav
@@ -962,6 +1055,9 @@ export default function ProductDetailPage() {
         toggleCompare={toggleCompare}
         isInCompare={isInCompare}
       />
+
+      {/* ACT 04B — WHERE TO BUY: NEAREST AUTHORIZED MEGAKEM STOCKISTS (#3) */}
+      <ProductWhereToBuy productName={product.name} />
 
       {/* ACT 05 — RELATED MEGAKEM PRODUCTS */}
       {product.related.length > 0 && (
@@ -1032,6 +1128,34 @@ export default function ProductDetailPage() {
           </div>
         </section>
       )}
+      {/* MOBILE STICKY QUICK-ACTION BAR (#9) */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#061c33]/95 backdrop-blur-xl border-t border-white/15 px-3 py-2.5 flex items-center gap-2 shadow-[0_-8px_24px_rgba(4,18,32,0.45)]">
+        {product.tdsUrl && (
+          <a
+            href={product.tdsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-white/12 border border-white/20 py-2 text-[11px] font-extrabold text-white"
+          >
+            <FileDown className="w-3.5 h-3.5 text-[#bdd630]" /> TDS
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={() => scrollToSection('section-estimator-specs')}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#bdd630] py-2 text-[11px] font-extrabold text-[#041220] cursor-pointer"
+        >
+          <Calculator className="w-3.5 h-3.5" /> Estimate
+        </button>
+        <a
+          href={`https://wa.me/94777535755?text=${encodeURIComponent(`Hello Megakem Technical Desk, I need advice on ${product.name}.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] py-2 text-[11px] font-extrabold text-white"
+        >
+          <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+        </a>
+      </div>
     </div>
   );
 }

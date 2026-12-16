@@ -78,7 +78,7 @@ export default function HydroInteractiveOverlay() {
             transition={{ duration: 0.22 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Scroll back to top"
-            className="fixed bottom-36 right-4 sm:bottom-40 sm:right-6 z-40 group w-11 h-11 rounded-full bg-[#0d446c]/95 backdrop-blur-xl text-white shadow-[0_12px_28px_-8px_rgba(13,68,108,0.6)] flex items-center justify-center hover:-translate-y-0.5 transition-transform cursor-pointer"
+            className="fixed bottom-[5.5rem] right-4 sm:bottom-[5.75rem] sm:right-6 z-40 group w-11 h-11 rounded-full bg-[#0d446c]/95 backdrop-blur-xl text-white shadow-[0_12px_28px_-8px_rgba(13,68,108,0.6)] flex items-center justify-center hover:-translate-y-0.5 transition-transform cursor-pointer"
           >
             <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 44 44">
               <circle

@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { useCompare } from '../context/CompareContext';
-import { useSpecCart } from '../context/SpecCartContext';
 
 export default function ProductCompareDrawer() {
   const {
@@ -20,7 +19,6 @@ export default function ProductCompareDrawer() {
     removeCompare,
     clearCompare,
   } = useCompare();
-  const { addItem, isInSpec } = useSpecCart();
 
   if (compareItems.length === 0) return null;
 
@@ -116,7 +114,6 @@ export default function ProductCompareDrawer() {
                   }`}
                 >
                   {compareItems.map((prod) => {
-                    const inSpec = isInSpec(prod.id);
                     const specs = prod.specs || {};
                     return (
                       <div
@@ -186,19 +183,6 @@ export default function ProductCompareDrawer() {
 
                         {/* Actions */}
                         <div className="p-4 bg-white border-t border-slate-200/80 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => addItem(prod)}
-                            className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
-                              inSpec
-                                ? 'bg-[#bdd630] text-[#0d446c]'
-                                : 'bg-[#0d446c] text-white hover:bg-[#194da0]'
-                            }`}
-                          >
-                            {inSpec ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                            {inSpec ? 'In Spec' : 'Add to Spec'}
-                          </button>
-
                           {prod.tdsUrl && (
                             <a
                               href={prod.tdsUrl}

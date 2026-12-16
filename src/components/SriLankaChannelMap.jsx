@@ -1,32 +1,143 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { ZoomIn, ZoomOut, MapPin, Layers, Radio, RotateCcw } from 'lucide-react';
 import SRI_LANKA_MAP from '../data/sriLankaMapData';
+import { LOYALTY_DEALERS } from '../data/loyaltyDbExtract';
 
 const BASE_W = 450;
 const BASE_H = 793;
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 8;
+const MAX_ZOOM = 9;
 
-// Exact calibrated SVG coordinates (viewBox 0 0 450 793) & district IDs
-// for every Megakem Channel Network partner location
-export const DEALER_MAP_PINS = {
-  Colombo: { num: '01', x: 58, y: 593, districtId: 'colombo', lat: 6.9022, lng: 79.8906, type: 'Head Office & Engineering Hub' },
-  Kelaniya: { num: '02', x: 64, y: 575, districtId: 'gampaha', lat: 6.9553, lng: 79.922, type: 'Engineering & Trade Partner' },
-  Maharagama: { num: '03', x: 69, y: 604, districtId: 'colombo', lat: 6.848, lng: 79.9265, type: 'Authorized Paint & Chemical Center' },
-  'Sangaraja Mawatha': { num: '04', x: 47, y: 583, districtId: 'colombo', lat: 6.9355, lng: 79.8588, type: 'Colombo-12 Metal & Hardware Hub' },
-  Wattala: { num: '05', x: 54, y: 565, districtId: 'gampaha', lat: 6.9892, lng: 79.8917, type: 'Authorized Paint & Chemical Center' },
-  Kaluthara: { num: '06', x: 70, y: 655, districtId: 'kalutara', lat: 6.5854, lng: 79.9607, type: 'Southern Coastal Distributor' },
-  'Mount Lavinia': { num: '07', x: 50, y: 607, districtId: 'colombo', lat: 6.8301, lng: 79.863, type: 'Authorized Retail & Lime Store' },
-  Mulleriyawa: { num: '08', x: 74, y: 586, districtId: 'colombo', lat: 6.9333, lng: 79.9333, type: 'Authorized Hardware & Supply Hub' },
+// Exact calibrated SVG coordinates (viewBox 0 0 450 793) & GPS for Sri Lankan districts & towns
+const TOWN_ANCHORS = {
+  // Colombo & Metro
+  colombo: { x: 56, y: 592, lat: 6.9271, lng: 79.8612, districtId: 'colombo' },
+  athurugiriya: { x: 78, y: 598, lat: 6.8772, lng: 79.9899, districtId: 'colombo' },
+  avissawella: { x: 108, y: 586, lat: 6.9522, lng: 80.2126, districtId: 'colombo' },
+  kaduwela: { x: 75, y: 587, lat: 6.9357, lng: 79.9843, districtId: 'colombo' },
+  maharagama: { x: 66, y: 604, lat: 6.848, lng: 79.9265, districtId: 'colombo' },
+  homagama: { x: 82, y: 607, lat: 6.844, lng: 80.0024, districtId: 'colombo' },
+  moratuwa: { x: 56, y: 616, lat: 6.773, lng: 79.8816, districtId: 'colombo' },
+  piliyandala: { x: 65, y: 612, lat: 6.8018, lng: 79.9227, districtId: 'colombo' },
+  nugegoda: { x: 61, y: 599, lat: 6.8649, lng: 79.8997, districtId: 'colombo' },
+  battaramulla: { x: 66, y: 594, lat: 6.8984, lng: 79.9182, districtId: 'colombo' },
+  malabe: { x: 73, y: 593, lat: 6.9061, lng: 79.9696, districtId: 'colombo' },
+  padukka: { x: 96, y: 604, lat: 6.8472, lng: 80.0915, districtId: 'colombo' },
+  hanwella: { x: 95, y: 592, lat: 6.9097, lng: 80.0842, districtId: 'colombo' },
+  dehiwala: { x: 54, y: 605, lat: 6.8511, lng: 79.8659, districtId: 'colombo' },
+  mulleriyawa: { x: 70, y: 588, lat: 6.9333, lng: 79.9333, districtId: 'colombo' },
+  wellampitiya: { x: 60, y: 586, lat: 6.9394, lng: 79.8986, districtId: 'colombo' },
+  makola: { x: 69, y: 576, lat: 6.972, lng: 79.947, districtId: 'gampaha' },
+  // Gampaha
+  gampaha: { x: 74, y: 556, lat: 7.0873, lng: 80.0144, districtId: 'gampaha' },
+  kelaniya: { x: 63, y: 578, lat: 6.9553, lng: 79.922, districtId: 'gampaha' },
+  kiribathgoda: { x: 65, y: 572, lat: 6.9778, lng: 79.9297, districtId: 'gampaha' },
+  wattala: { x: 55, y: 568, lat: 6.9892, lng: 79.8917, districtId: 'gampaha' },
+  ragama: { x: 61, y: 562, lat: 7.0274, lng: 79.922, districtId: 'gampaha' },
+  kadawatha: { x: 70, y: 566, lat: 7.0047, lng: 79.9542, districtId: 'gampaha' },
+  nittambuwa: { x: 88, y: 548, lat: 7.1436, lng: 80.0956, districtId: 'gampaha' },
+  negombo: { x: 48, y: 534, lat: 7.2008, lng: 79.8737, districtId: 'gampaha' },
+  'ja-ela': { x: 54, y: 552, lat: 7.0744, lng: 79.8919, districtId: 'gampaha' },
+  kandana: { x: 56, y: 558, lat: 7.048, lng: 79.8937, districtId: 'gampaha' },
+  minuwangoda: { x: 66, y: 540, lat: 7.1663, lng: 79.9533, districtId: 'gampaha' },
+  delgoda: { x: 78, y: 573, lat: 6.9875, lng: 80.015, districtId: 'gampaha' },
+  mudungoda: { x: 80, y: 550, lat: 7.112, lng: 80.045, districtId: 'gampaha' },
+  // Kalutara
+  kalutara: { x: 74, y: 658, lat: 6.5854, lng: 79.9607, districtId: 'kalutara' },
+  horana: { x: 86, y: 628, lat: 6.7159, lng: 80.0626, districtId: 'kalutara' },
+  panadura: { x: 62, y: 632, lat: 6.7132, lng: 79.9026, districtId: 'kalutara' },
+  bandaragama: { x: 73, y: 626, lat: 6.7145, lng: 79.9889, districtId: 'kalutara' },
+  // Southern
+  galle: { x: 122, y: 736, lat: 6.0535, lng: 80.221, districtId: 'galle' },
+  ambalangoda: { x: 96, y: 706, lat: 6.2355, lng: 80.0538, districtId: 'galle' },
+  matara: { x: 174, y: 760, lat: 5.9549, lng: 80.555, districtId: 'matara' },
+  kaburupitiya: { x: 180, y: 744, lat: 6.0772, lng: 80.569, districtId: 'matara' },
+  // Central & Sabaragamuwa
+  kandy: { x: 205, y: 528, lat: 7.2906, lng: 80.6337, districtId: 'kandy' },
+  kegalle: { x: 136, y: 538, lat: 7.2513, lng: 80.3464, districtId: 'kegalle' },
+  ruwanwella: { x: 126, y: 572, lat: 7.0468, lng: 80.2546, districtId: 'kegalle' },
+  ratnapura: { x: 156, y: 642, lat: 6.7056, lng: 80.3847, districtId: 'ratnapura' },
+  belihuloya: { x: 218, y: 642, lat: 6.7106, lng: 80.7852, districtId: 'ratnapura' },
+  'nuwara eliya': { x: 222, y: 586, lat: 6.9497, lng: 80.7891, districtId: 'nuwara-eliya' },
+  matale: { x: 210, y: 472, lat: 7.4675, lng: 80.6234, districtId: 'matale' },
+  dambulla: { x: 212, y: 416, lat: 7.8742, lng: 80.6511, districtId: 'matale' },
+  // North Western
+  kurunegala: { x: 134, y: 468, lat: 7.4863, lng: 80.3647, districtId: 'kurunegala' },
+  kuliyapitiya: { x: 96, y: 478, lat: 7.4688, lng: 80.0401, districtId: 'kurunegala' },
+  pannala: { x: 84, y: 504, lat: 7.3269, lng: 80.0211, districtId: 'kurunegala' },
+  dankotuwa: { x: 62, y: 508, lat: 7.2981, lng: 79.8825, districtId: 'puttalam' },
+  polgahawela: { x: 122, y: 506, lat: 7.3333, lng: 80.3, districtId: 'kurunegala' },
+  // Uva & Eastern
+  badulla: { x: 274, y: 584, lat: 6.9934, lng: 81.055, districtId: 'badulla' },
+  bandarawela: { x: 256, y: 614, lat: 6.8329, lng: 80.985, districtId: 'badulla' },
+  welimada: { x: 248, y: 596, lat: 6.9006, lng: 80.9167, districtId: 'badulla' },
+  monaragala: { x: 312, y: 632, lat: 6.8728, lng: 81.3507, districtId: 'monaragala' },
+  wellawaya: { x: 280, y: 658, lat: 6.7369, lng: 81.1028, districtId: 'monaragala' },
+  ampara: { x: 374, y: 532, lat: 7.2975, lng: 81.682, districtId: 'ampara' },
+  pothuvil: { x: 394, y: 612, lat: 6.8736, lng: 81.8306, districtId: 'ampara' },
+  trincomalee: { x: 298, y: 260, lat: 8.5874, lng: 81.2152, districtId: 'trincomalee' },
 };
 
-// Official 5 Megakem Distribution Zones (from Megakem Loyalty App)
+// Build exact calibrated map pins for any list of Authorized Megakem Hardware & Dealership Outlets
+export function buildOutletPins(dealersList = LOYALTY_DEALERS) {
+  const bucketCounts = {};
+  return dealersList.map((dealer, idx) => {
+    const cityKey = (dealer.city || '').toLowerCase().trim();
+    const distKey = (dealer.districtName || '').toLowerCase().trim();
+    const addrLower = (dealer.address || '').toLowerCase();
+
+    let anchor = TOWN_ANCHORS[cityKey] || null;
+    if (!anchor) {
+      for (const [k, v] of Object.entries(TOWN_ANCHORS)) {
+        if (k.length >= 5 && addrLower.includes(k)) {
+          anchor = v;
+          break;
+        }
+      }
+    }
+    if (!anchor) {
+      anchor = TOWN_ANCHORS[distKey] || TOWN_ANCHORS.colombo;
+    }
+
+    const bKey = `${anchor.x}_${anchor.y}`;
+    const n = bucketCounts[bKey] || 0;
+    bucketCounts[bKey] = n + 1;
+
+    // Gentle golden-angle spiral offset so co-located town outlets never stack invisibly
+    let ox = 0;
+    let oy = 0;
+    if (n > 0) {
+      const angle = n * 2.39996;
+      const radius = Math.min(18, 3.2 + Math.sqrt(n) * 3.1);
+      ox = Math.cos(angle) * radius;
+      oy = Math.sin(angle) * radius;
+    }
+
+    return {
+      ...dealer,
+      num: String(idx + 1).padStart(2, '0'),
+      x: Number((anchor.x + ox).toFixed(1)),
+      y: Number((anchor.y + oy).toFixed(1)),
+      lat: dealer.lat ? Number(dealer.lat) : anchor.lat,
+      lng: dealer.lng ? Number(dealer.lng) : anchor.lng,
+      districtId: anchor.districtId,
+    };
+  });
+}
+
+export const LOYALTY_OUTLET_PINS = buildOutletPins(LOYALTY_DEALERS);
+
+export const DEALER_MAP_PINS = {
+  Colombo: { num: '01', x: 58, y: 593, districtId: 'colombo', lat: 6.9022, lng: 79.8906, type: 'Head Office & Engineering Hub' },
+};
+
+// Official 5 Megakem Distribution Zones
 const ZONE_MAP = {
-  1: { name: 'Zone 1 — Western Metro', districts: ['colombo', 'gampaha'], fill: '#194da0' },
-  2: { name: 'Zone 2 — Southern & Coastal', districts: ['kalutara', 'galle', 'matara', 'hambantota'], fill: '#0096d7' },
-  3: { name: 'Zone 3 — Central, Uva & Sabaragamuwa', districts: ['kegalle', 'kandy', 'nuwara-eliya', 'ratnapura', 'badulla', 'monaragala', 'moneragala', 'ampara'], fill: '#94b828' },
-  4: { name: 'Zone 4 — North Central, North Western & East', districts: ['puttalam', 'kurunegala', 'anuradhapura', 'polonnaruwa', 'matale', 'batticaloa'], fill: '#1e4273' },
-  5: { name: 'Zone 5 — Northern', districts: ['jaffna', 'kilinochchi', 'mullaitivu', 'mannar', 'vavuniya', 'trincomalee'], fill: '#38bdf8' },
+  1: { name: 'Zone 01 — Western Metro', districts: ['colombo', 'gampaha'], fill: '#194da0' },
+  2: { name: 'Zone 02 — Southern & Coastal', districts: ['kalutara', 'galle', 'matara', 'hambantota'], fill: '#0096d7' },
+  3: { name: 'Zone 03 — Central, Uva & Sabaragamuwa', districts: ['kegalle', 'kandy', 'nuwara-eliya', 'ratnapura', 'badulla', 'monaragala', 'moneragala', 'ampara'], fill: '#94b828' },
+  4: { name: 'Zone 04 — North Central, North Western & East', districts: ['puttalam', 'kurunegala', 'anuradhapura', 'polonnaruwa', 'matale', 'batticaloa'], fill: '#1e4273' },
+  5: { name: 'Zone 05 — Northern & East Coast', districts: ['jaffna', 'kilinochchi', 'mullaitivu', 'mannar', 'vavuniya', 'trincomalee'], fill: '#38bdf8' },
 };
 
 function getDistrictZone(districtId) {
@@ -37,13 +148,12 @@ function getDistrictZone(districtId) {
   return null;
 }
 
-const ACTIVE_DISTRICT_IDS = new Set(['colombo', 'gampaha', 'kalutara']);
-const HEAD_OFFICE_PIN = DEALER_MAP_PINS.Colombo;
+const ACTIVE_DISTRICT_IDS = new Set(LOYALTY_OUTLET_PINS.map((p) => p.districtId));
 
 const PRESETS = {
   island: { label: 'Full Island', x: 0, y: 0, w: BASE_W, h: BASE_H },
-  western: { label: 'Western', x: 14, y: 515, w: 120, h: 211 },
-  metro: { label: 'Colombo Metro', x: 26, y: 540, w: 72, h: 127 },
+  western: { label: 'Western', x: 14, y: 505, w: 125, h: 220 },
+  metro: { label: 'Colombo Metro', x: 26, y: 540, w: 78, h: 137 },
 };
 
 function clampCamera({ x, y, w, h }) {
@@ -60,13 +170,14 @@ function clampCamera({ x, y, w, h }) {
 }
 
 export default function SriLankaChannelMap({
-  dealers = [],
-  selectedDealer,
-  onSelectDealer,
+  outlets = LOYALTY_OUTLET_PINS,
+  selectedOutlet,
+  onSelectOutlet,
+  focusTrigger = 0,
 }) {
   const [cam, setCam] = useState(PRESETS.island);
   const [showZones, setShowZones] = useState(true);
-  const [hoveredRegion, setHoveredRegion] = useState(null);
+  const [hoveredId, setHoveredId] = useState(null);
   const [hoveredDistrict, setHoveredDistrict] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -75,14 +186,33 @@ export default function SriLankaChannelMap({
   const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, startCam: null });
 
   const zoom = BASE_W / cam.w;
-  const isZoomed = zoom > 1.35;
   const scaleFactor = 1 / Math.pow(zoom, 0.78);
 
-  const selectedPin = DEALER_MAP_PINS[selectedDealer?.region];
-  const hoveredDealer = dealers.find((d) => d.region === hoveredRegion);
+  const activePin = useMemo(
+    () => outlets.find((o) => o.id === selectedOutlet?.id) || outlets[0],
+    [outlets, selectedOutlet]
+  );
+  const hoveredOutlet = useMemo(
+    () => outlets.find((o) => o.id === hoveredId) || null,
+    [outlets, hoveredId]
+  );
   const hoveredZoneInfo = hoveredDistrict ? getDistrictZone(hoveredDistrict.id) : null;
 
-  // Zoom centered around a given SVG point (anchorX, anchorY)
+  // Smoothly focus camera when user clicks "Locate on Map" from the directory below
+  useEffect(() => {
+    if (!focusTrigger || !activePin) return;
+    const targetW = BASE_W / 3.4;
+    const targetH = (targetW / BASE_W) * BASE_H;
+    setCam(
+      clampCamera({
+        x: activePin.x - targetW / 2,
+        y: activePin.y - targetH / 2,
+        w: targetW,
+        h: targetH,
+      })
+    );
+  }, [focusTrigger, activePin]);
+
   const zoomAtPoint = useCallback((factor, anchorX, anchorY) => {
     setCam((prev) => {
       const nextW = Math.max(BASE_W / MAX_ZOOM, Math.min(BASE_W / MIN_ZOOM, prev.w * factor));
@@ -94,7 +224,7 @@ export default function SriLankaChannelMap({
     });
   }, []);
 
-  // Native non-passive wheel listener so scroll-to-zoom works smoothly without scrolling the page
+  // Native non-passive wheel listener for smooth scroll-to-zoom
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -102,14 +232,11 @@ export default function SriLankaChannelMap({
     const onWheel = (e) => {
       e.preventDefault();
       e.stopPropagation();
-
       const svg = svgRef.current;
       if (!svg) return;
       const rect = svg.getBoundingClientRect();
       const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-
-      // Smooth proportional zoom factor (works with mouse wheel & trackpad pinch)
       const delta = Math.max(-120, Math.min(120, e.deltaY));
       const factor = delta > 0 ? 1.14 : 0.88;
 
@@ -129,7 +256,6 @@ export default function SriLankaChannelMap({
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Pointer drag-to-pan handlers
   const handlePointerDown = (e) => {
     if (e.button !== 0) return;
     dragRef.current = {
@@ -171,164 +297,144 @@ export default function SriLankaChannelMap({
     setIsDragging(false);
   };
 
-  const handleZoomStep = (direction) => {
-    const centerX = cam.x + cam.w / 2;
-    const centerY = cam.y + cam.h / 2;
-    zoomAtPoint(direction === 'in' ? 0.72 : 1.38, centerX, centerY);
-  };
+  const viewBox = `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`;
 
   return (
     <div
       ref={containerRef}
-      data-lenis-prevent
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      className={`relative h-full min-h-[450px] lg:min-h-[540px] bg-gradient-to-br from-[#eaf3fc] via-[#f7fbff] to-[#e0eefb] flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden select-none touch-none ${
-        isDragging ? 'cursor-grabbing' : isZoomed ? 'cursor-grab' : 'cursor-default'
+      className={`relative w-full h-[500px] sm:h-[580px] bg-gradient-to-br from-[#f2f8fd] via-[#f7fbff] to-[#ebf4fb] overflow-hidden select-none touch-none ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
-      {/* Subtle architectural coordinate grid behind the island */}
-      <div className="absolute inset-0 bg-light-grid opacity-60 pointer-events-none" />
+      {/* Blueprint Coordinate Grid */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-45"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(13,68,108,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(13,68,108,0.06) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+      />
 
-      {/* Top Presets & 5-Zone Toggle */}
+      {/* Top-Left Camera Presets */}
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className="absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2"
+        className="absolute top-3.5 left-3.5 z-20 flex flex-wrap items-center gap-1 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 p-1 shadow-sm"
       >
-        <div className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 p-1 shadow-sm">
-          {Object.entries(PRESETS).map(([key, preset]) => {
-            const active = Math.abs(cam.w - preset.w) < 6 && Math.abs(cam.x - preset.x) < 12;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setCam(preset)}
-                className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#0d446c] text-[#bdd630] shadow-xs'
-                    : 'text-[#0d446c]/75 hover:text-[#0d446c]'
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
+        {Object.entries(PRESETS).map(([key, preset]) => {
+          const isCurrent = Math.abs(cam.w - preset.w) < 6 && Math.abs(cam.x - preset.x) < 6;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setCam(preset)}
+              className={`px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                isCurrent
+                  ? 'bg-[#0d446c] text-[#bdd630]'
+                  : 'text-[#0d446c] hover:bg-slate-100'
+              }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+      </div>
 
+      {/* Top-Right Zoom & Zone Controls */}
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5"
+      >
         <button
           type="button"
-          onClick={() => setShowZones((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider border transition-all cursor-pointer shadow-xs ${
+          onClick={() => setShowZones((z) => !z)}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider shadow-sm transition-all cursor-pointer ${
             showZones
-              ? 'bg-[#0d446c] text-[#bdd630] border-[#0d446c]'
-              : 'bg-white/95 text-[#0d446c] border-slate-200 hover:border-[#05c3f5]'
+              ? 'bg-[#0d446c] border-[#0d446c] text-[#bdd630]'
+              : 'bg-white/95 border-slate-200 text-[#0d446c] hover:border-[#05c3f5]'
           }`}
         >
           <Layers className="w-3 h-3" />
-          5 Zones {showZones ? 'ON' : 'OFF'}
+          <span className="hidden sm:inline">Zones</span>
         </button>
-      </div>
 
-      {/* Right-Side Interactive Scroll/Button Zoom Controls */}
-      <div
-        onPointerDown={(e) => e.stopPropagation()}
-        className="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 p-1.5 shadow-md"
-      >
-        <button
-          type="button"
-          onClick={() => handleZoomStep('in')}
-          title="Zoom In (or scroll up)"
-          aria-label="Zoom in map"
-          className="w-8 h-8 rounded-xl bg-[#f3f7fb] hover:bg-[#0d446c] text-[#0d446c] hover:text-[#bdd630] flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <ZoomIn className="w-4 h-4" />
-        </button>
-        <span className="font-mono text-[9px] font-extrabold text-[#0d446c] tabular-nums py-0.5">
-          {zoom.toFixed(1)}×
-        </span>
-        <button
-          type="button"
-          onClick={() => handleZoomStep('out')}
-          title="Zoom Out (or scroll down)"
-          aria-label="Zoom out map"
-          className="w-8 h-8 rounded-xl bg-[#f3f7fb] hover:bg-[#0d446c] text-[#0d446c] hover:text-[#bdd630] flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <ZoomOut className="w-4 h-4" />
-        </button>
-        {isZoomed && (
+        <div className="inline-flex items-center rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 p-0.5 shadow-sm">
+          <button
+            type="button"
+            onClick={() => zoomAtPoint(0.75, cam.x + cam.w / 2, cam.y + cam.h / 2)}
+            aria-label="Zoom in"
+            className="p-1.5 rounded-full text-[#0d446c] hover:bg-slate-100 cursor-pointer"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <span className="px-1.5 font-mono text-[10px] font-extrabold text-[#0d446c] tabular-nums">
+            {zoom.toFixed(1)}×
+          </span>
+          <button
+            type="button"
+            onClick={() => zoomAtPoint(1.33, cam.x + cam.w / 2, cam.y + cam.h / 2)}
+            aria-label="Zoom out"
+            className="p-1.5 rounded-full text-[#0d446c] hover:bg-slate-100 cursor-pointer"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
           <button
             type="button"
             onClick={() => setCam(PRESETS.island)}
-            title="Reset to Full Sri Lanka"
-            aria-label="Reset map zoom"
-            className="w-8 h-8 rounded-xl bg-[#bdd630]/25 hover:bg-[#bdd630] text-[#0d446c] flex items-center justify-center transition-colors cursor-pointer mt-0.5"
+            aria-label="Reset map view"
+            className="p-1.5 rounded-full text-slate-500 hover:text-[#0d446c] hover:bg-slate-100 cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3 h-3" />
           </button>
-        )}
+        </div>
       </div>
 
-      {/* Official Sri Lanka 25-District SVG Map (from Megakem Loyalty Project) */}
+      {/* Interactive Sri Lanka SVG Map */}
       <svg
         ref={svgRef}
-        viewBox={`${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.w.toFixed(2)} ${cam.h.toFixed(2)}`}
-        className="relative z-10 w-full max-w-[350px] sm:max-w-[400px] h-[390px] sm:h-[465px] drop-shadow-[0_22px_40px_rgba(13,68,108,0.2)]"
-        role="img"
-        aria-label="Interactive Sri Lanka 25-District Map with Megakem Channel Network pins"
+        viewBox={viewBox}
+        className="relative z-10 w-full h-full"
+        preserveAspectRatio="xMidYMid meet"
       >
-        {/* 25 Official Sri Lanka Districts */}
-        <g>
-          {SRI_LANKA_MAP.locations.map((loc) => {
-            const isSelectedDistrict = selectedPin?.districtId === loc.id;
-            const hasDealers = ACTIVE_DISTRICT_IDS.has(loc.id);
-            const zone = getDistrictZone(loc.id);
+        <defs>
+          <filter id="sl-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#0d446c" floodOpacity="0.16" />
+          </filter>
+        </defs>
 
-            let fill = '#cfe0f0';
-            if (isSelectedDistrict) {
+        {/* District Polygons */}
+        <g filter="url(#sl-shadow)">
+          {SRI_LANKA_MAP.locations.map((loc) => {
+            const id = loc.id.toLowerCase();
+            const isActiveDist = ACTIVE_DISTRICT_IDS.has(id);
+            const isSelectedDist = activePin?.districtId === id;
+            const isHovered = hoveredDistrict?.id === loc.id;
+            const zone = getDistrictZone(id);
+
+            let fill = '#dbe8f4';
+            if (isSelectedDist) {
               fill = '#0d446c';
             } else if (showZones && zone) {
-              fill = hasDealers ? zone.fill : `${zone.fill}38`;
-            } else if (hasDealers) {
+              fill = isActiveDist ? zone.fill : `${zone.fill}55`;
+            } else if (isActiveDist) {
               fill = '#194da0';
             }
 
             return (
               <path
                 key={loc.id}
-                id={loc.id}
                 d={loc.path}
                 fill={fill}
+                fillOpacity={isHovered ? 0.95 : isSelectedDist ? 0.96 : isActiveDist ? 0.82 : 0.45}
                 stroke="#ffffff"
-                strokeWidth={Math.max(0.3, 1.35 * scaleFactor)}
+                strokeWidth={1.15 * scaleFactor}
                 onMouseEnter={() => setHoveredDistrict(loc)}
                 onMouseLeave={() => setHoveredDistrict(null)}
-                className="transition-colors duration-200 hover:opacity-90"
-              >
-                <title>{loc.name} District</title>
-              </path>
-            );
-          })}
-        </g>
-
-        {/* Distribution Network Supply Lines from Head Office (Kotte) to each Dealer */}
-        <g className="pointer-events-none">
-          {dealers.map((dealer) => {
-            const pin = DEALER_MAP_PINS[dealer.region];
-            if (!pin || dealer.region === 'Colombo') return null;
-            const isSelected = selectedDealer?.region === dealer.region;
-            return (
-              <line
-                key={`line-${dealer.region}`}
-                x1={HEAD_OFFICE_PIN.x}
-                y1={HEAD_OFFICE_PIN.y}
-                x2={pin.x}
-                y2={pin.y}
-                stroke={isSelected ? '#bdd630' : '#05c3f5'}
-                strokeWidth={(isSelected ? 2.4 : 1.2) * scaleFactor}
-                strokeDasharray={`${4 * scaleFactor} ${3 * scaleFactor}`}
-                opacity={isSelected ? 0.95 : 0.45}
+                className="transition-opacity duration-200"
               />
             );
           })}
@@ -340,21 +446,21 @@ export default function SriLankaChannelMap({
             {[
               { name: 'Jaffna', x: 96, y: 54 },
               { name: 'Anuradhapura', x: 185, y: 318 },
-              { name: 'Trincomalee', x: 298, y: 260 },
-              { name: 'Kurunegala', x: 128, y: 468 },
-              { name: 'Kandy', x: 205, y: 530 },
+              { name: 'Trincomalee', x: 298, y: 244 },
+              { name: 'Kurunegala', x: 132, y: 452 },
+              { name: 'Kandy', x: 205, y: 514 },
               { name: 'Batticaloa', x: 372, y: 428 },
-              { name: 'Galle', x: 126, y: 742 },
+              { name: 'Galle', x: 124, y: 754 },
             ].map((lbl) => (
               <text
                 key={lbl.name}
                 x={lbl.x}
                 y={lbl.y}
                 textAnchor="middle"
-                fontSize={10.5 * scaleFactor}
+                fontSize={10 * scaleFactor}
                 fontWeight="700"
                 fill="#0d446c"
-                opacity="0.65"
+                opacity="0.7"
               >
                 {lbl.name}
               </text>
@@ -362,35 +468,33 @@ export default function SriLankaChannelMap({
           </g>
         )}
 
-        {/* Exact Pinned Channel Network Locations */}
+        {/* All 89 Verified Authorized Megakem Hardware & Dealership Outlet Pins */}
         <g>
-          {dealers.map((dealer) => {
-            const pin = DEALER_MAP_PINS[dealer.region];
-            if (!pin) return null;
-            const isSelected = selectedDealer?.region === dealer.region;
-            const isHovered = hoveredRegion === dealer.region;
-            const rOuter = (isSelected ? 11.5 : 8) * scaleFactor;
-            const rInner = (isSelected ? 6.2 : 4.5) * scaleFactor;
+          {outlets.map((outlet) => {
+            const isSelected = activePin?.id === outlet.id;
+            const isHovered = hoveredId === outlet.id;
+            const rOuter = (isSelected ? 9.5 : isHovered ? 7.5 : 5.4) * scaleFactor;
+            const rInner = (isSelected ? 4.8 : 2.9) * scaleFactor;
 
             return (
               <g
-                key={dealer.region}
-                transform={`translate(${pin.x}, ${pin.y})`}
+                key={outlet.id}
+                transform={`translate(${outlet.x}, ${outlet.y})`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (!dragRef.current.moved) {
-                    onSelectDealer(dealer);
+                  if (!dragRef.current.moved && onSelectOutlet) {
+                    onSelectOutlet(outlet);
                   }
                 }}
-                onMouseEnter={() => setHoveredRegion(dealer.region)}
-                onMouseLeave={() => setHoveredRegion(null)}
+                onMouseEnter={() => setHoveredId(outlet.id)}
+                onMouseLeave={() => setHoveredId(null)}
                 className="cursor-pointer"
               >
                 {isSelected && (
                   <circle
-                    r={rOuter * 1.75}
+                    r={rOuter * 1.9}
                     fill="#bdd630"
-                    opacity="0.38"
+                    opacity="0.42"
                     className="animate-ping"
                     style={{ transformOrigin: '0px 0px', animationDuration: '2s' }}
                   />
@@ -400,7 +504,7 @@ export default function SriLankaChannelMap({
                   r={rOuter}
                   fill={isSelected ? '#bdd630' : isHovered ? '#05c3f5' : '#ffffff'}
                   stroke="#0d446c"
-                  strokeWidth={2 * scaleFactor}
+                  strokeWidth={(isSelected ? 2 : 1.35) * scaleFactor}
                 />
 
                 <circle
@@ -408,28 +512,28 @@ export default function SriLankaChannelMap({
                   fill={isSelected ? '#0d446c' : '#05c3f5'}
                 />
 
-                {/* Label Callout when Zoomed (>=1.8x) or Selected */}
-                {(zoom >= 1.8 || isSelected) && (
-                  <g transform={`translate(${14 * scaleFactor}, ${3.5 * scaleFactor})`}>
+                {/* Label Callout for Active or Hovered Outlet */}
+                {(isSelected || isHovered) && (
+                  <g transform={`translate(${12 * scaleFactor}, ${3.5 * scaleFactor})`} className="pointer-events-none">
                     <rect
                       x={-2 * scaleFactor}
                       y={-11 * scaleFactor}
-                      width={(dealer.region.length * 6.8 + 26) * scaleFactor}
+                      width={(Math.min(26, outlet.name.length) * 6.2 + 18) * scaleFactor}
                       height={16 * scaleFactor}
                       rx={6 * scaleFactor}
-                      fill={isSelected ? '#0d446c' : 'rgba(255,255,255,0.95)'}
+                      fill={isSelected ? '#0d446c' : 'rgba(255,255,255,0.96)'}
                       stroke={isSelected ? '#bdd630' : '#0d446c'}
                       strokeWidth={0.9 * scaleFactor}
                     />
                     <text
-                      x={4 * scaleFactor}
+                      x={5 * scaleFactor}
                       y={0.5 * scaleFactor}
-                      fontSize={9.5 * scaleFactor}
+                      fontSize={9 * scaleFactor}
                       fontWeight="800"
                       fill={isSelected ? '#bdd630' : '#0d446c'}
                       fontFamily="Plus Jakarta Sans, sans-serif"
                     >
-                      {pin.num} · {dealer.region}
+                      {outlet.name.slice(0, 26)}
                     </text>
                   </g>
                 )}
@@ -445,12 +549,12 @@ export default function SriLankaChannelMap({
         className="absolute bottom-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2"
       >
         <div className="inline-flex items-center gap-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 shadow-sm text-[11px] max-w-full">
-          {hoveredDealer ? (
+          {hoveredOutlet ? (
             <>
               <MapPin className="w-3.5 h-3.5 text-[#194da0] shrink-0" />
-              <span className="font-extrabold text-[#0d446c] truncate">{hoveredDealer.company}</span>
+              <span className="font-extrabold text-[#0d446c] truncate">{hoveredOutlet.name}</span>
               <span className="text-slate-400">•</span>
-              <span className="font-bold text-[#194da0] shrink-0">{hoveredDealer.region}</span>
+              <span className="font-bold text-[#194da0] shrink-0">{hoveredOutlet.districtName}</span>
             </>
           ) : hoveredDistrict ? (
             <>
@@ -466,9 +570,9 @@ export default function SriLankaChannelMap({
           ) : (
             <>
               <MapPin className="w-3.5 h-3.5 text-[#194da0] shrink-0" />
-              <span className="font-extrabold text-[#0d446c] truncate">{selectedDealer?.company}</span>
+              <span className="font-extrabold text-[#0d446c] truncate">{activePin?.name}</span>
               <span className="text-slate-400">•</span>
-              <span className="font-bold text-[#194da0] shrink-0">{selectedDealer?.region}</span>
+              <span className="font-bold text-[#194da0] shrink-0">{activePin?.districtName}</span>
             </>
           )}
         </div>

@@ -3,8 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import { LanguageProvider } from './context/LanguageContext';
-import { SpecCartProvider } from './context/SpecCartContext';
 import { CompareProvider } from './context/CompareContext';
+import { BRAND } from './data/siteData';
 
 // Route-level code splitting (vercel-react-best-practices: bundle-dynamic-imports)
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -19,16 +19,24 @@ const SuppliersPage = lazy(() => import('./pages/SuppliersPage'));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
 const ChannelNetworkPage = lazy(() => import('./pages/ChannelNetworkPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
+const EstimatorPage = lazy(() => import('./pages/EstimatorPage'));
 const CareersPage = lazy(() => import('./pages/CareersPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 
 function RouteLoader() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center bg-white">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-[#194da0] animate-spin" />
-        <span className="text-xs font-bold uppercase tracking-widest text-[#0d446c]">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-white/95 backdrop-blur-md">
+      <div className="flex flex-col items-center gap-4">
+        <div className="relative w-24 h-24 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border-[3px] border-slate-200 border-t-[#194da0] border-r-[#05c3f5] animate-spin" />
+          <img
+            src={BRAND.logoColor}
+            alt="Megakem"
+            className="w-16 h-16 object-contain"
+          />
+        </div>
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[#0d446c]">
           Loading Megakem…
         </span>
       </div>
@@ -39,8 +47,7 @@ function RouteLoader() {
 export default function App() {
   return (
     <LanguageProvider>
-      <SpecCartProvider>
-        <CompareProvider>
+      <CompareProvider>
           <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Suspense fallback={<RouteLoader />}>
           <Routes>
@@ -60,14 +67,14 @@ export default function App() {
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/contact-us" element={<ContactPage />} />
+              <Route path="/estimator" element={<EstimatorPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
         </Suspense>
       </BrowserRouter>
-        </CompareProvider>
-      </SpecCartProvider>
+      </CompareProvider>
     </LanguageProvider>
   );
 }

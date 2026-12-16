@@ -1,21 +1,36 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, FileDown, ArrowRight, Package, ArrowUpRight, Plus, Check, Scale } from 'lucide-react';
+import { Search, FileDown, Package, ArrowUpRight, Scale, Eye } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { Reveal, HydroSection } from '../components/MotionReveal';
+import ProductQuickViewModal from '../components/ProductQuickViewModal';
+import { getProductCutout } from '../data/cutoutMap';
 import { getAllProducts } from '../data/productCatalog';
 import { subscribeCms } from '../data/cmsStore';
-import { useSpecCart } from '../context/SpecCartContext';
 import { useCompare } from '../context/CompareContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function OurProductsPage() {
-  const { addItem, isInSpec } = useSpecCart();
   const { toggleCompare, isInCompare } = useCompare();
   const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [brandFilter, setBrandFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState(() => getAllProducts());
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [cardColorMap, setCardColorMap] = useState({});
+
+  const handleCardTilt = (e) => {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-4px)`;
+  };
+
+  const handleCardReset = (e) => {
+    e.currentTarget.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+  };
 
   useEffect(() => {
     return subscribeCms(() => setProducts(getAllProducts()));
@@ -26,18 +41,26 @@ export default function OurProductsPage() {
     [products]
   );
 
+  const brandCounts = useMemo(() => {
+    const megakem = products.filter((p) => (p.brandLine || 'megakem') === 'megakem').length;
+    const partner = products.length - megakem;
+    return { all: products.length, megakem, partner };
+  }, [products]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
+      const line = p.brandLine || 'megakem';
+      const matchBrand = brandFilter === 'all' || line === brandFilter;
       const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
       const matchQuery =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         (p.description && p.description.toLowerCase().includes(q));
-      return matchCat && matchQuery;
+      return matchBrand && matchCat && matchQuery;
     });
-  }, [products, selectedCategory, query]);
+  }, [products, brandFilter, selectedCategory, query]);
 
   return (
     <div>
@@ -71,6 +94,28 @@ export default function OurProductsPage() {
             </div>
           </div>
 
+          {/* Brand Line Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {[
+              { id: 'all', label: `All Products (${brandCounts.all})` },
+              { id: 'megakem', label: `Megakem Manufactured (${brandCounts.megakem})` },
+              { id: 'partner', label: `Partner & Specialty Systems (${brandCounts.partner})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setBrandFilter(tab.id)}
+                className={`px-4 py-2 rounded-full text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
+                  brandFilter === tab.id
+                    ? 'bg-[#194da0] text-white shadow-md ring-2 ring-[#05c3f5]/40'
+                    : 'bg-white text-[#0d446c] border border-slate-200 hover:border-[#194da0]/40 hover:bg-[#194da0]/5'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Category Filter Pills (Smooth horizontal scroll on mobile, clean wrap on tablet/desktop) */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
             {categories.map((cat) => (
@@ -97,6 +142,7 @@ export default function OurProductsPage() {
                 type="button"
                 onClick={() => {
                   setQuery('');
+                  setBrandFilter('all');
                   setSelectedCategory('All');
                 }}
                 className="mt-4 rounded-full bg-[#0d446c] px-5 py-2.5 text-xs font-bold text-white"
@@ -106,23 +152,55 @@ export default function OurProductsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filtered.map((product, idx) => (
+              {filtered.map((product, idx) => {
+                const colors = product.colorOptions || [];
+                const activeColorName = cardColorMap[product.id] || (colors[0]?.name ?? null);
+                const activeColorObj = colors.find((c) => c.name === activeColorName);
+                const activeColorImg =
+                  activeColorObj && activeColorObj.variants && activeColorObj.variants.length > 0
+                    ? activeColorObj.variants[activeColorObj.variants.length - 1].image
+                    : product.image;
+                const displaySrc = getProductCutout(activeColorImg || product.image);
+                const hasMultiSizes = (product.sizeLineup || []).length > 1;
+
+                return (
                 <Reveal key={product.id} delay={(idx % 4) * 0.03}>
-                  <div className="group hydro-sheen h-full rounded-[26px] bg-white border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#194da0]/40 hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                    {/* Clickable Product Packaging Image */}
-                    <Link
-                      to={`/product/${product.id}`}
-                      className="relative h-52 bg-slate-50 flex items-center justify-center p-5 overflow-hidden border-b border-slate-100"
-                    >
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className={`max-h-full max-w-full transition-transform duration-500 group-hover:scale-108 group-hover:-translate-y-1 ${
-                          product.hasProductPhoto ? 'object-contain drop-shadow-md' : 'w-full h-full object-cover rounded-xl'
-                        }`}
-                        loading="lazy"
-                      />
-                    </Link>
+                  <div
+                    onMouseMove={handleCardTilt}
+                    onMouseLeave={handleCardReset}
+                    style={{ transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)' }}
+                    className="group hydro-sheen h-full rounded-[26px] bg-white border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-2xl hover:border-[#05c3f5]/70 flex flex-col will-change-transform"
+                  >
+                    {/* Clickable Product Packaging Image + Instant Quick View Button */}
+                    <div className="relative h-52 bg-slate-50 flex items-center justify-center p-5 overflow-hidden border-b border-slate-100">
+                      <Link
+                        to={`/product/${product.id}`}
+                        className="w-full h-full flex items-center justify-center"
+                      >
+                        <img
+                          src={displaySrc}
+                          alt={product.name}
+                          className={`max-h-full max-w-full transition-transform duration-500 group-hover:scale-108 group-hover:-translate-y-1 ${
+                            product.hasProductPhoto ? 'object-contain drop-shadow-md' : 'w-full h-full object-cover rounded-xl'
+                          }`}
+                          loading="lazy"
+                        />
+                      </Link>
+                      {hasMultiSizes && (
+                        <span className="absolute bottom-2.5 left-3 rounded-full bg-[#0d446c]/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-extrabold text-[#bdd630] shadow-xs">
+                          {product.sizeLineup.length} Sizes
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setQuickViewProduct(product)}
+                        title="Instant 360° Quick Preview"
+                        className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-2.5 py-1.5 text-[10px] font-extrabold text-[#0d446c] shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#bdd630] hover:border-[#bdd630] transition-all cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" />
+                        Quick View
+                      </button>
+                    </div>
 
                     {/* Product Details */}
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -136,9 +214,49 @@ export default function OurProductsPage() {
                           </h2>
                         </Link>
                         {product.description && (
-                          <p className="mt-2 text-xs text-slate-600 leading-relaxed line-clamp-3">
+                          <p className="mt-2 text-xs text-slate-600 leading-relaxed line-clamp-2">
                             {product.description}
                           </p>
+                        )}
+
+                        {/* Interactive Color Swatches & Pack Sizes directly on card */}
+                        {(colors.length > 0 || hasMultiSizes) && (
+                          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-2">
+                            {colors.length > 0 && (
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                  Colors
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {colors.map((col) => {
+                                    const isActive = activeColorName === col.name;
+                                    return (
+                                      <button
+                                        key={col.name}
+                                        type="button"
+                                        title={`Preview ${col.name}`}
+                                        onClick={() =>
+                                          setCardColorMap((prev) => ({ ...prev, [product.id]: col.name }))
+                                        }
+                                        className={`w-4.5 h-4.5 rounded-full border transition-transform cursor-pointer ${
+                                          isActive
+                                            ? 'scale-115 ring-2 ring-[#194da0] ring-offset-1 border-slate-300'
+                                            : 'border-slate-300 hover:scale-110'
+                                        }`}
+                                        style={{ backgroundColor: col.hex }}
+                                        aria-label={`Select ${col.name} shade`}
+                                      />
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                            {hasMultiSizes && (
+                              <div className="text-[10px] font-bold text-[#0d446c]/80 truncate">
+                                Pack: <span className="font-extrabold text-[#0d446c]">{product.packSize}</span>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
 
@@ -168,27 +286,6 @@ export default function OurProductsPage() {
                             </span>
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => addItem(product)}
-                            title="Add to Project Spec Sheet"
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[10px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
-                              isInSpec(product.id)
-                                ? 'bg-[#bdd630] text-[#0d446c]'
-                                : 'bg-[#f3f7fb] text-[#0d446c] hover:bg-[#bdd630]'
-                            }`}
-                          >
-                            {isInSpec(product.id) ? (
-                              <>
-                                <Check className="w-3 h-3" /> Spec
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-3 h-3" /> Spec
-                              </>
-                            )}
-                          </button>
-
                           {product.tdsUrl && (
                             <a
                               href={product.tdsUrl}
@@ -206,11 +303,17 @@ export default function OurProductsPage() {
                     </div>
                   </div>
                 </Reveal>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       </HydroSection>
+
+      <ProductQuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
+      />
     </div>
   );
 }

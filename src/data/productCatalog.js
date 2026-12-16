@@ -1,6 +1,7 @@
 import { ALL_PRODUCTS } from './allProductsData';
 import { PRODUCT_CATEGORIES } from './categoriesData';
-import { getCustomProducts } from './cmsStore';
+import { getCustomProducts, getProductOverrides } from './cmsStore';
+import { LOYALTY_CATALOG_PRODUCTS } from './loyaltyCatalogProducts';
 import waterproofingHero from '../assets/waterproofing-hero.jpg';
 
 const EXTRA_PRODUCTS = [
@@ -49,8 +50,8 @@ const EXTRA_PRODUCTS = [
     name: 'Coal Beeta',
     category: 'Plant Protection for Plantations',
     categorySlug: 'plant-protection-for-plantations',
-    image: '/assets/images/products-custom/app-plantation.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/coal-beeta.png',
+    hasProductPhoto: true,
     tdsUrl: null,
     description: 'Specialized bituminous plant protection solution formulated to seal pruning cuts and protect plantation crops against fungal ingress and weather exposure.',
   },
@@ -59,8 +60,8 @@ const EXTRA_PRODUCTS = [
     name: 'Plant Guard',
     category: 'Plant Protection for Plantations',
     categorySlug: 'plant-protection-for-plantations',
-    image: '/assets/images/products-custom/app-plantation.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/plant-guard.png',
+    hasProductPhoto: true,
     tdsUrl: null,
     description: 'Protective plant care barrier coating engineered for plantations across tropical climates and all-weather agricultural conditions.',
   },
@@ -77,6 +78,139 @@ const EXTRA_PRODUCTS = [
     colors: 'Grey / White',
     origin: 'Made in Sri Lanka',
     description: 'Two-component flexible polymer-modified cementitious waterproofing coating for bathrooms, toilets, potable water tanks, concrete roof slabs, balconies, and gutters.',
+  },
+  // Additional Official Products Extracted Read-Only from Megakem Loyalty Catalog
+  {
+    id: 'loyalty-megaflex-100',
+    productNo: 'MKL67',
+    name: 'MEGAKEM MegaFlex 100',
+    category: 'Waterproofing Solutions & Water-Stops',
+    categorySlug: 'waterproofing-solutions-and-water-stops',
+    image: '/assets/images/loyalty-products/mkl67-megaflex-100.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: 'Standard Industrial Pack',
+    colors: 'Grey / White',
+    origin: 'Made in Sri Lanka',
+    description: 'High-flexibility elastomeric waterproofing membrane engineered for roof slabs, terraces, balconies, and crack-bridging wet-area protection.',
+  },
+  {
+    id: 'loyalty-megaproof-ultra',
+    productNo: 'MKL61',
+    name: 'MEGAKEM Megaproof Ultra',
+    category: 'Waterproofing Solutions & Water-Stops',
+    categorySlug: 'waterproofing-solutions-and-water-stops',
+    image: '/assets/images/loyalty-products/mkl61-megaproof-1-kg-ultra.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: '1 kg, 4 kg, 10 kg & 20 kg (Grey & White)',
+    colors: 'Grey / White',
+    origin: 'Made in Sri Lanka',
+    description: 'Ultra-high-build flexible waterproofing coating in Grey and White formulated for exposed concrete roofs, parapets, and extreme Sri Lankan monsoon conditions.',
+  },
+  {
+    id: 'loyalty-megakem-rfs',
+    productNo: 'MKL68',
+    name: 'MEGAKEM RFS',
+    category: 'Exterior & Interior Protective Coatings',
+    categorySlug: 'exterior-interior-protective-coatings',
+    image: '/assets/images/loyalty-products/mkl68-megakem-rfs.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: 'Standard Pack',
+    origin: 'Made in Sri Lanka',
+    description: 'Specialized protective construction chemical formulation engineered by Megakem Lanka for high-durability structural and surface protection.',
+  },
+  {
+    id: 'loyalty-mega-release',
+    productNo: 'MKL19',
+    name: 'MEGAKEM Mega Release',
+    category: 'Concrete Admixtures & Curing Compounds',
+    categorySlug: 'concrete-admixtures-and-curing-compounds',
+    image: '/assets/images/loyalty-products/mkl19-mega-release-20ltr.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: '20 L & 205 L Drum',
+    origin: 'Made in Sri Lanka',
+    description: 'High-efficiency chemical mould & shuttering release agent ensuring clean, stain-free concrete stripping and extended formwork life.',
+  },
+  {
+    id: 'loyalty-tile-grout',
+    productNo: 'MKL40',
+    name: 'MEGAKEM Tile Grout',
+    category: 'Tile Adhesives, Wall Putty & Plaster',
+    categorySlug: 'tile-adhesives-wall-putty-and-plaster-products',
+    image: '/assets/images/loyalty-products/mkl40-megakem-tile-grout-1kg.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: '1 kg Pack',
+    origin: 'Made in Sri Lanka',
+    description: 'Polymer-modified water-repellent cementitious tile joint grout delivering smooth, crack-free, stain-resistant joints for walls and floors.',
+  },
+  {
+    id: 'loyalty-tile-mortar',
+    productNo: 'MKL76',
+    name: 'MEGAKEM Tile Mortar',
+    category: 'Tile Adhesives, Wall Putty & Plaster',
+    categorySlug: 'tile-adhesives-wall-putty-and-plaster-products',
+    image: '/assets/images/loyalty-products/mkl76-tile-motar-25kg.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: '25 kg Bag',
+    origin: 'Made in Sri Lanka',
+    description: 'Factory-blended polymer-modified cementitious tile fixing mortar engineered for consistent bond strength and workability on interior and exterior substrates.',
+  },
+  {
+    id: 'loyalty-pu90-normal',
+    productNo: 'MKL33',
+    name: 'MEGAKEM PU Sealant — PU90 Normal',
+    category: 'Joint Sealants & Joint Fillers',
+    categorySlug: 'joint-sealants-joint-fillers',
+    image: '/assets/images/loyalty-products/mkl33-pu-sealand-pu90-normal.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: 'Standard Cartridge / Sausage',
+    origin: 'Made in Sri Lanka',
+    description: 'One-component moisture-curing polyurethane elastomeric joint sealant for expansion joints, precast concrete panels, and architectural perimeter sealing.',
+  },
+  {
+    id: 'loyalty-pu90-sp',
+    productNo: 'MKL32',
+    name: 'MEGAKEM PU Sealant — PU90 SP',
+    category: 'Joint Sealants & Joint Fillers',
+    categorySlug: 'joint-sealants-joint-fillers',
+    image: '/assets/images/loyalty-products/mkl32-pu-sealand-pu90-sp.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: 'Standard Cartridge / Sausage',
+    origin: 'Made in Sri Lanka',
+    description: 'Special-performance high-modulus polyurethane joint sealant engineered for heavy-duty structural movement joints and industrial floors.',
+  },
+  {
+    id: 'loyalty-rust-killer',
+    productNo: 'MKL75',
+    name: 'MEGAKEM Rust Killer',
+    category: 'Anticorrosive & Protective Coatings',
+    categorySlug: 'anticorrosive-and-protective-coatings',
+    image: '/assets/images/loyalty-products/mkl75-rust-killer-10l.jpg',
+    hasProductPhoto: true,
+    tdsUrl: null,
+    packSize: '10 L Can',
+    origin: 'Made in Sri Lanka',
+    description: 'Fast-acting chemical rust converter and derusting treatment that neutralizes rebar and structural steel oxidation prior to anti-corrosive priming.',
+  },
+  {
+    id: 'loyalty-top-coat-sealer',
+    productNo: 'MKL36',
+    name: 'MEGAKEM Top Coat Sealer',
+    category: 'Exterior & Interior Protective Coatings',
+    categorySlug: 'exterior-interior-protective-coatings',
+    image: '/assets/images/products-custom/app-anticorrosive.jpg',
+    hasProductPhoto: false,
+    tdsUrl: null,
+    packSize: 'Standard Pack',
+    origin: 'Made in Sri Lanka',
+    description: 'Clear UV-resistant protective topcoat sealer formulated to lock in architectural finishes, concrete, and masonry surfaces against moisture and staining.',
   },
   {
     id: 'drive-megaproof-hibuild',
@@ -197,109 +331,404 @@ const EXTRA_PRODUCTS = [
   },
 ];
 
-// Dedicated studio packshots & authentic visuals replacing generic/duplicate category banners
+// Dedicated transparent 3D product mockups for items without original packaging photos
+// Kept strictly inside this website (never modifies megakem-loyalty or any database)
 const PRODUCT_IMAGE_OVERRIDES = {
+  'Megaproof Hi-Build': {
+    image: '/assets/images/loyalty-products/mkl56-megaproof-hi-build-grey-20-kg.jpg',
+    hasProductPhoto: true,
+  },
+  'Megaproof - Ultra': {
+    image: '/assets/images/loyalty-products/mkl64-megaproof-grey-20-kg-ultra.jpg',
+    hasProductPhoto: true,
+  },
+  'MEGAKEM Top Coat Sealer': {
+    image: '/assets/images/products-mockups/megakem-top-coat-sealer.png',
+    hasProductPhoto: true,
+  },
   'MEGATITE BENTONITE WATERSTOP': {
-    image: '/assets/images/products-custom/bentonite-waterstop-pack.jpg',
+    image: '/assets/images/products-mockups/megatite-bentonite-waterstop.png',
     hasProductPhoto: true,
   },
   'CONTOP S': {
-    image: '/assets/images/products-custom/contop-s.png',
-    hasProductPhoto: true,
-  },
-  'MEGATITANIUM': {
-    image: '/assets/images/products-custom/megatitanium.png',
+    image: '/assets/images/products-mockups/contop-s.png',
     hasProductPhoto: true,
   },
   'FLOORGARD HP': {
-    image: '/assets/images/products-custom/floorgard-epoxy-pack.jpg',
+    image: '/assets/images/products-mockups/floorgard-hp.png',
     hasProductPhoto: true,
   },
   'FLOORGARD SLT': {
-    image: '/assets/images/products-custom/floorgard-epoxy-pack.jpg',
+    image: '/assets/images/products-mockups/floorgard-slt.png',
     hasProductPhoto: true,
   },
   'FLOORGARD PRIMER': {
-    image: '/assets/images/products-custom/floorgard-epoxy-pack.jpg',
+    image: '/assets/images/products-mockups/floorgard-primer.png',
     hasProductPhoto: true,
   },
   'MEGASHIELD CTE': {
-    image: '/assets/images/products-custom/megashield-cte.png',
+    image: '/assets/images/products-mockups/megashield-cte.png',
     hasProductPhoto: true,
   },
   'MEGASHIELD EP': {
-    image: '/assets/images/products-custom/megashield-cte.png',
+    image: '/assets/images/products-mockups/megashield-ep.png',
     hasProductPhoto: true,
   },
   'MEGAKEM BMPC': {
-    image: '/assets/images/products-custom/app-anticorrosive.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/megakem-bmpc.png',
+    hasProductPhoto: true,
   },
   'CONCURE 200': {
-    image: '/assets/images/products-custom/megakure-curing.jpg',
+    image: '/assets/images/products-mockups/concure-200.png',
     hasProductPhoto: true,
   },
   'MEGASTRIKE WB': {
-    image: '/assets/images/products-custom/megakure-curing.jpg',
+    image: '/assets/images/products-mockups/megastrike-wb.png',
     hasProductPhoto: true,
   },
   'CONDOUR ANCHOR': {
-    image: '/assets/images/services/06-structural-retrofitting.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/condour-anchor.png',
+    hasProductPhoto: true,
   },
   'CONPATCH 675': {
-    image: '/assets/images/services/02-concrete-repair-anticorrosion.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/conpatch-675.png',
+    hasProductPhoto: true,
   },
   'Conflex PS primer': {
-    image: '/assets/images/products-custom/megaseal-pu90.png',
+    image: '/assets/images/products-mockups/conflex-ps-primer.png',
     hasProductPhoto: true,
   },
   'Bitumix Rubberized crack sealant': {
-    image: '/assets/images/products-custom/megaseal-pu90.png',
+    image: '/assets/images/products-mockups/bitumix-crack-sealant.png',
     hasProductPhoto: true,
   },
   'Bitumix CEJS': {
-    image: '/assets/images/products-custom/megaseal-pu90.png',
+    image: '/assets/images/products-mockups/bitumix-cejs.png',
     hasProductPhoto: true,
   },
   'MEGAKEM CEJS': {
-    image: '/assets/images/products-custom/megaseal-pu90.png',
+    image: '/assets/images/products-mockups/megakem-cejs.png',
     hasProductPhoto: true,
   },
   'Contite Soil stab': {
-    image: '/assets/images/services/04-geotechnical-solutions.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/contite-soil-stab.png',
+    hasProductPhoto: true,
   },
   'BITUMEN EMULSION': {
-    image: '/assets/images/products-custom/app-road-civil.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/bitumen-emulsion.png',
+    hasProductPhoto: true,
   },
   'COLD MIX': {
-    image: '/assets/images/products-custom/app-road-civil.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/cold-mix.png',
+    hasProductPhoto: true,
   },
   'BITUMIX bituminous Marker Adhesive': {
-    image: '/assets/images/products-custom/app-road-civil.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/bitumix-marker-adhesive.png',
+    hasProductPhoto: true,
   },
   'Oxidized Bitumen 85/25': {
-    image: '/assets/images/products-custom/app-road-civil.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/oxidized-bitumen-85-25.png',
+    hasProductPhoto: true,
   },
   'Seal Coat': {
-    image: '/assets/images/products-custom/app-road-civil.jpg',
-    hasProductPhoto: false,
+    image: '/assets/images/products-mockups/seal-coat.png',
+    hasProductPhoto: true,
   },
 };
 
-export const COMPLETE_PRODUCTS = [
-  ...ALL_PRODUCTS.filter((p) => p.name !== 'MEGABOND STD/ SUPER/ ULTRA' && p.name !== 'MEGACOAT'),
-  ...EXTRA_PRODUCTS,
-].map((p) => {
+function normProductKey(name = '') {
+  return String(name)
+    .toLowerCase()
+    .replace(/^megakem\s+/i, '')
+    .replace(/\b\d+(\.\d+)?\s*(kg|g|l|ltr|ml|set|sets|can)\b/gi, '')
+    .replace(/[^a-z0-9]+/g, '')
+    .trim();
+}
+
+const EXPLICIT_DUPLICATE_NAMES = new Set([
+  'MEGABOND STD/ SUPER/ ULTRA',
+  'MEGACOAT',
+  'Mega seal PU 90 SP',
+  'MEGAPRIME S-D41',
+  'CONTITE PUE100/E101',
+  'CONTITE G600',
+  'CONGARD ZINC – A two component zinc epoxy primer for coating rebar and steel',
+]);
+
+const LOYALTY_KEYS = LOYALTY_CATALOG_PRODUCTS.map((p) => normProductKey(p.name));
+
+const seenKeys = new Set(LOYALTY_KEYS);
+
+const NON_DUPLICATE_PARTNER_AND_CORE = ALL_PRODUCTS.filter((p) => {
+  if (EXPLICIT_DUPLICATE_NAMES.has(p.name)) return false;
+  const k = normProductKey(p.name);
+  if (seenKeys.has(k)) return false;
+  if (LOYALTY_KEYS.some((lk) => lk === k || (k.length >= 6 && (lk.includes(k) || k.includes(lk))))) {
+    return false;
+  }
+  seenKeys.add(k);
+  return true;
+}).map((p) => {
   const override = PRODUCT_IMAGE_OVERRIDES[p.name];
-  return override ? { ...p, ...override } : p;
+  const merged = override ? { ...p, ...override } : { ...p };
+  const isMegakem = /^mega/i.test(merged.name.trim());
+  return {
+    ...merged,
+    brandLine: isMegakem ? 'megakem' : 'partner',
+  };
 });
+
+const PLANTATION_EXTRAS = EXTRA_PRODUCTS.filter(
+  (p) => p.id === 'plant-coal-beeta' || p.id === 'plant-guard'
+).map((p) => ({
+  ...p,
+  brandLine: /^mega/i.test(p.name.trim()) ? 'megakem' : 'partner',
+}));
+
+const CATEGORY_FIXES = {
+  'Megaproof Hi-Build': {
+    category: 'Waterproofing Solutions & Water-Stops',
+    categorySlug: 'waterproofing-solutions-and-water-stops',
+  },
+  'Megalastic Super 540': {
+    category: 'Waterproofing Solutions & Water-Stops',
+    categorySlug: 'waterproofing-solutions-and-water-stops',
+  },
+  'MEGAKEM Ecolastic Set': {
+    category: 'Waterproofing Solutions & Water-Stops',
+    categorySlug: 'waterproofing-solutions-and-water-stops',
+  },
+  'MegaFlex 100': {
+    category: 'Waterproofing Solutions & Water-Stops',
+    categorySlug: 'waterproofing-solutions-and-water-stops',
+  },
+  'MEGAGROUT GP': {
+    category: 'Concrete Repair, Grouts & Anchoring',
+    categorySlug: 'concrete-repair-grouts-anchoring-and-other-auxiliary-products',
+  },
+};
+
+const COLOR_PALETTE = [
+  { key: 'light grey', name: 'Light Grey', hex: '#cbd5e1', textDark: true },
+  { key: 'dark grey', name: 'Dark Grey', hex: '#475569', textDark: false },
+  { key: 'cement grey', name: 'Cement Grey', hex: '#94a3b8', textDark: true },
+  { key: 'white', name: 'White', hex: '#f8fafc', textDark: true },
+  { key: 'grey', name: 'Grey', hex: '#8b95a5', textDark: false },
+  { key: 'gray', name: 'Grey', hex: '#8b95a5', textDark: false },
+  { key: 'black', name: 'Black', hex: '#18202c', textDark: false },
+  { key: 'yellow', name: 'Yellow', hex: '#eab308', textDark: true },
+  { key: 'red', name: 'Red', hex: '#dc2626', textDark: false },
+  { key: 'green', name: 'Green', hex: '#16a34a', textDark: false },
+  { key: 'blue', name: 'Blue', hex: '#194da0', textDark: false },
+  { key: 'amber', name: 'Amber', hex: '#d97706', textDark: false },
+  { key: 'clear', name: 'Clear Gloss', hex: '#e0f2fe', textDark: true },
+];
+
+export function stripHtml(raw = '') {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&ndash;|&mdash;/gi, '–')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseSizeInfo(text = '') {
+  const m = String(text).match(/(\d+(?:\.\d+)?)\s*(kg|g|l|ltr|ml)\b/i);
+  if (!m) return null;
+  const num = parseFloat(m[1]);
+  let unit = m[2].toLowerCase();
+  if (unit === 'ltr') unit = 'L';
+  else if (unit === 'l') unit = 'L';
+  const sortValue = unit === 'g' || unit === 'ml' ? num / 1000 : num;
+  return {
+    sizeLabel: `${Number.isInteger(num) ? num : num} ${unit}`,
+    sortValue,
+    key: `${num}_${unit.toLowerCase()}`,
+  };
+}
+
+function parseColorInfo(text = '') {
+  const lower = String(text).toLowerCase();
+  for (const c of COLOR_PALETTE) {
+    if (lower.includes(c.key)) return c;
+  }
+  return null;
+}
+
+function buildSizeAndColorData(product, fallbackImage) {
+  const rawVariants = Array.isArray(product.variants) ? product.variants : [];
+  const enriched = rawVariants
+    .map((v) => {
+      const sz = parseSizeInfo(v.name || v.size || '');
+      const col = parseColorInfo(v.name || v.color || '');
+      return {
+        productNo: v.productNo || null,
+        name: v.name || product.name,
+        sizeLabel: sz ? sz.sizeLabel : v.size || 'Standard',
+        sortValue: sz ? sz.sortValue : 999,
+        sizeKey: sz ? sz.key : 'std',
+        colorName: col ? col.name : null,
+        colorHex: col ? col.hex : null,
+        colorTextDark: col ? col.textDark : false,
+        image: v.image || fallbackImage,
+      };
+    })
+    .sort((a, b) => a.sortValue - b.sortValue);
+
+  // Deduplicated sorted size list (preferring the largest/best image for each unique size)
+  const sizeMap = new Map();
+  for (const v of enriched) {
+    if (!sizeMap.has(v.sizeKey)) {
+      sizeMap.set(v.sizeKey, v);
+    }
+  }
+  const sizeLineup = Array.from(sizeMap.values()).sort((a, b) => a.sortValue - b.sortValue);
+
+  // Group colors if variants contain explicit colors OR product.colors has multiple shades
+  const colorMap = new Map();
+  for (const v of enriched) {
+    if (!v.colorName) continue;
+    if (!colorMap.has(v.colorName)) {
+      colorMap.set(v.colorName, {
+        name: v.colorName,
+        hex: v.colorHex,
+        textDark: v.colorTextDark,
+        variants: [],
+      });
+    }
+    const entry = colorMap.get(v.colorName);
+    if (!entry.variants.some((x) => x.sizeKey === v.sizeKey)) {
+      entry.variants.push(v);
+    }
+  }
+
+  // Fallback for variants without color tag when sibling variants DO have a color (e.g. Megaproof 1 kg Ultra = Grey)
+  if (colorMap.size >= 1) {
+    const missingColorVariants = enriched.filter((v) => !v.colorName);
+    if (missingColorVariants.length > 0 && colorMap.has('Grey')) {
+      const greyEntry = colorMap.get('Grey');
+      for (const mv of missingColorVariants) {
+        if (!greyEntry.variants.some((x) => x.sizeKey === mv.sizeKey)) {
+          greyEntry.variants.push({ ...mv, colorName: 'Grey', colorHex: '#8b95a5' });
+        }
+      }
+      greyEntry.variants.sort((a, b) => a.sortValue - b.sortValue);
+    }
+  }
+
+  // Also parse static colors string if no variant colors found (e.g. "Grey / White")
+  if (colorMap.size === 0 && product.colors) {
+    const parts = String(product.colors)
+      .split(/[/,&]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const part of parts) {
+      const col = parseColorInfo(part);
+      if (col && !colorMap.has(col.name)) {
+        colorMap.set(col.name, {
+          name: col.name,
+          hex: col.hex,
+          textDark: col.textDark,
+          variants: sizeLineup,
+        });
+      }
+    }
+  }
+
+  const colorOptions = Array.from(colorMap.values()).map((c) => ({
+    ...c,
+    variants: [...c.variants].sort((a, b) => a.sortValue - b.sortValue),
+  }));
+
+  // Build clean deduplicated packSize string
+  let cleanPackSize = product.packSize;
+  if (sizeLineup.length > 0 && sizeLineup.some((s) => s.sizeKey !== 'std')) {
+    cleanPackSize = sizeLineup.map((s) => s.sizeLabel).join(' · ');
+  } else if (product.packSize) {
+    const tokens = String(product.packSize)
+      .split(/[/·]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const seenSz = new Set();
+    const cleanTokens = [];
+    for (const tok of tokens) {
+      const parsed = parseSizeInfo(tok);
+      const k = parsed ? parsed.key : tok.toLowerCase();
+      if (!seenSz.has(k)) {
+        seenSz.add(k);
+        cleanTokens.push(parsed ? parsed.sizeLabel : tok);
+      }
+    }
+    cleanPackSize = cleanTokens.join(' · ');
+  }
+
+  return {
+    cleanPackSize,
+    sizeLineup: sizeLineup.filter((s) => s.sizeKey !== 'std'),
+    colorOptions,
+  };
+}
+
+// Merge color-split Loyalty product families (e.g., MEGATITANIUM + Light + Yellow)
+// into a single unified product card with all colors & pack sizes (website-only, DB untouched)
+const MERGED_LOYALTY_RAW = (() => {
+  const megaTitaniumFamily = LOYALTY_CATALOG_PRODUCTS.filter((p) =>
+    /^megatitanium\b/i.test(p.name.trim())
+  );
+  const others = LOYALTY_CATALOG_PRODUCTS.filter(
+    (p) => !/^megatitanium\b/i.test(p.name.trim())
+  );
+
+  if (megaTitaniumFamily.length <= 1) return LOYALTY_CATALOG_PRODUCTS;
+
+  const primary =
+    megaTitaniumFamily.find((p) => p.name.trim().toUpperCase() === 'MEGATITANIUM') ||
+    megaTitaniumFamily[0];
+
+  const mergedVariants = megaTitaniumFamily.flatMap((p) => p.variants || []);
+  const unifiedMegaTitanium = {
+    ...primary,
+    name: 'MEGATITANIUM',
+    description:
+      stripHtml(primary.description) ||
+      'Polymer-modified architectural titanium cut-cement wall and floor coating system available in White, Light Grey, Grey, Black, and Yellow.',
+    variants: mergedVariants,
+  };
+
+  return [...others, unifiedMegaTitanium];
+})();
+
+const TAGGED_LOYALTY_PRODUCTS = MERGED_LOYALTY_RAW.map((p) => {
+  const override = PRODUCT_IMAGE_OVERRIDES[p.name];
+  const catFix = CATEGORY_FIXES[p.name];
+  const merged = {
+    ...p,
+    ...(catFix || {}),
+    ...(override || {}),
+    description: stripHtml(p.description),
+    brandLine: 'megakem',
+  };
+  const { cleanPackSize, sizeLineup, colorOptions } = buildSizeAndColorData(merged, merged.image);
+  return {
+    ...merged,
+    packSize: cleanPackSize || merged.packSize,
+    sizeLineup,
+    colorOptions,
+  };
+});
+
+export const COMPLETE_PRODUCTS = [
+  ...TAGGED_LOYALTY_PRODUCTS,
+  ...NON_DUPLICATE_PARTNER_AND_CORE,
+  ...PLANTATION_EXTRAS,
+];
 
 // Category-specific real application photography, engineering specs & linked service
 const CATEGORY_PROFILES = {
@@ -570,54 +999,542 @@ const DEFAULT_PROFILE = {
   ],
 };
 
-// Per-product official specs extracted verbatim from Megakem Drive Exclusive Catalogue & Brochures
+// Per-product official TDS specs, verified pack sizes & consumption rates (extracted directly from Megakem & partner TDS PDFs)
 const PRODUCT_SPECS_MAP = {
   'Megalastic Super 540': {
-    packSize: '7.2 kg & 36 kg Sets',
+    packSize: '7.2 kg · 36 kg Sets',
     colors: 'Grey / White',
     origin: 'Made in Sri Lanka',
     standard: 'ISO 9001:2015 • 10-Year Warranty System',
+    coverageRate: 1.0,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 1.0 kg/m² per coat (~0.8 mm WFT) • Apply 2 coats (2.0 kg/m² total)',
     overview:
       'Two-component flexible polymer-modified cementitious waterproofing membrane engineered for swimming pools, potable water tanks, retaining walls, stones/marbles, bridge decks, bathrooms, permanent wet areas, and extreme service class structures.',
     zones: ['Swimming Pools', 'Potable Water Tanks', 'Bathrooms & Permanent Wet Areas', 'Retaining Walls & Bridge Decks', 'Stones & Marbles'],
   },
-  'Megashield B5010': {
-    packSize: '1L, 4L & 10L Pails',
-    colors: 'Black (Bituminous)',
+  'MEGAKEM Ecolastic Set': {
+    packSize: '3.6 kg · 7.2 kg · 32 kg Sets',
+    colors: 'Grey / White',
     origin: 'Made in Sri Lanka',
-    standard: 'Rubberized & Fibrated Bitumen Emulsion',
-    overview:
-      'Rubberized and fibrated bitumen emulsion waterproofing coating formulated for concrete foundations, retaining walls, wet areas, and protective damp-proof membranes.',
+    standard: 'ISO 9001:2015 • 2K Cementitious Waterproofing',
+    coverageRate: 0.92,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 0.85–1.00 kg/m² per coat (~1.0 mm WFT) • Apply 2 coats',
   },
-  'Megakem DPC60': {
-    packSize: '20L Pail',
+  'Megaproof Hi-Build': {
+    packSize: '1 kg · 4 kg · 10 kg · 20 kg',
+    colors: 'Grey / White',
+    origin: 'Made in Sri Lanka',
+    standard: 'ISO 9001:2015 • UV Acrylic Elastomeric Membrane',
+    coverageRate: 0.55,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Minimum 2 coats (excl. prime coat) • Overall 1.0–1.2 kg/m² (0.5 mm DFT)',
+  },
+  'Megaproof - Ultra': {
+    packSize: '1 kg · 4 kg · 10 kg · 20 kg',
+    colors: 'Grey / White',
+    origin: 'Made in Sri Lanka',
+    standard: 'ISO 9001:2015 • Ultra High-Build Elastomeric Membrane',
+    coverageRate: 0.55,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Minimum 2 coats (excl. 1:3 prime coat) • Overall 1.0–1.2 kg/m² (0.5–1.5 mm DFT)',
+  },
+  'MegaFlex 100': {
+    packSize: '450 g',
+    colors: 'Grey / White',
+    origin: 'Made in Sri Lanka',
+    standard: 'ISO 9001:2015 • Flexible Acrylic Crack Filler & Sealant',
+    coverageRate: 0.25,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    linearNote: '~31.5 running m per 450 g pack (2×3 mm crack)',
+    coverageNote: 'Official TDS: ~70 running m/kg for 2 mm × 3 mm cracks (~31.5 m per 450 g pack) • 1 coat fill',
+  },
+  'MEGAKEM DPC 60': {
+    packSize: '4 L · 20 L',
     colors: 'Black',
     origin: 'Made in Sri Lanka',
     standard: 'Oxidized Bitumen Damp-Proof Course',
+    coverageRate: 0.4,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Minimum 2 coats • 2.5 m²/L per coat (0.40 L/m² per coat)',
+  },
+  'Megakem DPC 60': {
+    packSize: '4 L · 20 L',
+    colors: 'Black',
+    origin: 'Made in Sri Lanka',
+    standard: 'Oxidized Bitumen Damp-Proof Course',
+    coverageRate: 0.4,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Minimum 2 coats • 2.5 m²/L per coat (0.40 L/m² per coat)',
     overview:
       'High-performance waterproofing liquid mix of oxidized bitumen and organic solvent additives engineered for damp-proof courses, substructures, and foundation protection.',
+  },
+  'MEGA SHIELD B 5010 CAN': {
+    packSize: '1 L · 4 L · 10 L',
+    colors: 'Black (Bituminous)',
+    origin: 'Made in Sri Lanka',
+    standard: 'Rubberized & Fibrated Bitumen Emulsion',
+    coverageRate: 0.33,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 2+ coats • 2–4 m²/L per coat (3 m²/L/coat for 400 µm DFT)',
+  },
+  'Megashield B 5010': {
+    packSize: '1 L · 4 L · 10 L',
+    colors: 'Black (Bituminous)',
+    origin: 'Made in Sri Lanka',
+    standard: 'Rubberized & Fibrated Bitumen Emulsion',
+    coverageRate: 0.33,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 2+ coats • 2–4 m²/L per coat (3 m²/L/coat for 400 µm DFT)',
+    overview:
+      'Rubberized and fibrated bitumen emulsion waterproofing coating formulated for concrete foundations, retaining walls, wet areas, and protective damp-proof membranes.',
+  },
+  'MEGA PRIME S-D41': {
+    packSize: '4 L · 200 L',
+    colors: 'Black',
+    origin: 'Made in Sri Lanka',
+    standard: 'ASTM D41 Bituminous Primer',
+    coverageRate: 0.22,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 primer coat • ~4–5 m²/L on concrete/steel (4 L pail & 200 L drum)',
+  },
+  'Megamix SBR (New Formula)': {
+    packSize: '1 L · 5 L · 10 L · 20 L · 200 L',
+    colors: 'Milky White Liquid',
+    origin: 'Made in Sri Lanka',
+    standard: 'SBR Polymer Bonding Agent & Admixture',
+    coverageRate: 0.25,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 10 L per 50 kg cement for repair mortar/screed (~0.25 L/m² as bonding coat)',
+  },
+  'Mega Release': {
+    packSize: '20 L · 205 L',
+    colors: 'Amber Liquid',
+    origin: 'Made in Sri Lanka',
+    standard: 'Chemical Formwork Mould Release Agent',
+    coverageRate: 0.04,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 coat • 15–35 m²/L (Non-porous 30–35, Semi-porous 25–30, Porous 15–25 m²/L)',
+  },
+  'MEGAKEM Rust Killer': {
+    packSize: '1 L · 4 L · 10 L',
+    colors: 'Clear Technical Liquid',
+    origin: 'Made in Sri Lanka',
+    standard: 'Chemical Rust Converter & Rebar Cleaner',
+    coverageRate: 0.15,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Nominal rate: 1 coat • ~6–8 m²/L depending on steel oxidation severity',
+  },
+  'MEGAKEM Top Coat Sealer': {
+    packSize: '1 kg',
+    colors: 'Clear Gloss',
+    origin: 'Made in Sri Lanka',
+    standard: 'UV-Resistant Styrene Acrylic Protective Sealer',
+    coverageRate: 0.14,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Apply 2 spray coats (dilutable up to 20% with water) • 1 kg can',
+  },
+  'MEGATITANIUM': {
+    packSize: '1 kg · 5 kg · 20 kg',
+    colors: 'White / Light Grey / Grey / Black / Yellow',
+    origin: 'Made in Sri Lanka',
+    standard: 'Polymer-Modified Architectural Titanium Coating',
+    coverageRate: 1.0,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 2 coats • ~1.0 kg/m² per coat (~2.0 kg/m² complete titanium finish)',
+  },
+  'MEGAKEM Pu Sealant - Pu90 Normal': {
+    packSize: '600 ml Sausage',
+    colors: 'Grey / White / Black',
+    origin: 'Made in Sri Lanka',
+    standard: '1K Moisture-Curing Polyurethane Joint Sealant',
+    coverageRate: 0.1,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    linearNote: '~6.0 linear m per 600 ml sausage (10×10 mm joint)',
+    coverageNote: 'Official TDS: 600 ml sausage • Linear yield = 1000 / (W × D) m/L (~6 m per sausage for 10×10 mm joint)',
+  },
+  'MEGAKEM Pu Sealant - Pu90 Sp': {
+    packSize: '600 ml Sausage',
+    colors: 'Grey / White / Black',
+    origin: 'Made in Sri Lanka',
+    standard: 'High-Modulus Structural Polyurethane Joint Sealant',
+    coverageRate: 0.1,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    linearNote: '~6.0 linear m per 600 ml sausage (10×10 mm joint)',
+    coverageNote: 'Official TDS: 600 ml sausage • Linear yield = 1000 / (W × D) m/L (~6 m per sausage for 10×10 mm joint)',
+  },
+  'Megabond Standard Tile Adhesive': {
+    packSize: '25 kg',
+    colors: 'Grey',
+    origin: 'Made in Sri Lanka',
+    standard: 'EN 12004 C1 Polymer-Modified Tile Adhesive',
+    coverageRate: 6.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 notched-trowel bed • Standard 6–8 kg/m² (3–7 kg/m² by notch size, 25 kg bag)',
+  },
+  'Megabond Super Tile Adhesive': {
+    packSize: '25 kg',
+    colors: 'Grey',
+    origin: 'Made in Sri Lanka',
+    standard: 'EN 12004 C2TE Enhanced Tile Adhesive',
+    coverageRate: 8.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 notched-trowel bed • Super & Ultra 8–10 kg/m² (25 kg bag)',
+  },
+  'Megabond Ultra Tile Adhesive': {
+    packSize: '25 kg',
+    colors: 'Grey / White',
+    origin: 'Made in Sri Lanka',
+    standard: 'EN 12004 C2TES1 Deformable Pool & Marble Adhesive',
+    coverageRate: 8.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 notched-trowel bed • Super & Ultra 8–10 kg/m² (25 kg bag)',
+  },
+  'MEGAKEM Tile Mortar': {
+    packSize: '25 kg',
+    colors: 'Grey',
+    origin: 'Made in Sri Lanka',
+    standard: 'Polymer-Modified Cementitious Tile Fixing Mortar',
+    coverageRate: 6.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Nominal rate: 1 bed • ~6 kg/m² (~4.2 m² per 25 kg bag)',
+  },
+  'Megakem Tile Grout': {
+    packSize: '1 kg · 5 kg',
+    colors: 'White / Grey / Architectural Shades',
+    origin: 'Made in Sri Lanka',
+    standard: 'Water-Repellent Polymer-Modified Tile Grout',
+    coverageRate: 0.143,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 pass • 70–80 sq.ft (12"×12") or 90–100 sq.ft (16"×16") per 1 kg (3 mm joints)',
+  },
+  'Megacoat Skim Coat': {
+    packSize: '20 kg',
+    colors: 'White',
+    origin: 'Made in Sri Lanka',
+    standard: 'Polymer-Modified Exterior/Interior Skim Coat',
+    coverageRate: 1.5,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 1.5 kg/m² per 1.0 mm coat (SLS 1579:2018) • Apply 2 coats (20 kg bag)',
+  },
+  'MEGAGROUT GP': {
+    packSize: '1 kg · 5 kg · 25 kg',
+    colors: 'Cement Grey',
+    origin: 'Made in Sri Lanka',
+    standard: 'Non-Shrink General Purpose Structural Grout',
+    coverageRate: 18.9,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: Yield 12 L (trowellable) / 13.25 L (flowable) per 25 kg bag (~1.3 m² @ 10 mm)',
+  },
+  'Congrout GP': {
+    packSize: '25 kg Bag',
+    colors: 'Cement Grey',
+    origin: 'Cormix International',
+    standard: 'Non-Shrink General Purpose Grout',
+    coverageRate: 18.9,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: ~74–76 × 25 kg bags/m³ (~1.3 m² per 25 kg bag @ 10 mm thickness)',
+  },
+  'Megakem RFS': {
+    packSize: '1 kg',
+    colors: 'Natural / Grey',
+    origin: 'Made in Sri Lanka',
+    standard: 'Specialized Protective Construction Chemical',
+    coverageRate: 0.35,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Nominal rate: 2 coats • ~0.35 kg/m² per coat',
+  },
+  'Contite WS2': {
+    packSize: '25 kg Set',
+    colors: 'Cement Grey',
+    origin: 'Cormix International',
+    standard: 'Flexible Polymer Cementitious Membrane',
+    coverageRate: 0.9,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 0.9 kg/m² per coat at 0.5 mm • Apply 2 coats (25 kg set)',
+    overview:
+      'Two-component flexible polymer-modified cementitious waterproofing membrane engineered for concrete water-retaining structures, basements, wet areas, and roof slabs.',
+  },
+  'Contite Flex': {
+    packSize: '25 kg Set',
+    colors: 'Cement Grey',
+    origin: 'Cormix International',
+    standard: 'Flexible Polymer Modified Waterproofing',
+    coverageRate: 1.6,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 1.6 kg/m² per coat (2.0 kg/m² under pressure) • Apply 2 coats (min 2.0 mm)',
+  },
+  'Synroof HB': {
+    packSize: '20 kg Pail',
+    colors: 'White / Grey',
+    origin: 'Cormix • Megakem Approved',
+    standard: 'Premium Acrylic Waterproof Coating',
+    coverageRate: 1.0,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: ~2.0 kg/m² for 1 mm DFT • Apply 2 coats (1.0 kg/m² per coat)',
+  },
+  'Contite Seal': {
+    packSize: '25 kg Bag',
+    colors: 'Cement Grey',
+    origin: 'Cormix International',
+    standard: 'Crystalline Waterproofing Slurry',
+    coverageRate: 0.85,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 0.75–1.0 kg/m² per coat • Apply 2 coats (yield 16.5 L per 25 kg bag)',
+  },
+  'Contite': {
+    packSize: '25 L · 200 L',
+    colors: 'Clear Liquid',
+    origin: 'Cormix International',
+    standard: 'Penetrating Silicate Concrete Waterproofer',
+    coverageRate: 0.2,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 5 m²/L spray applied (0.20 L/m²) • 1 coat (25 L pail / 200 L drum)',
+  },
+  'Cormix H2O stop': {
+    packSize: '25 L · 200 L / 25 kg',
+    colors: 'Liquid / Powder',
+    origin: 'Cormix International',
+    standard: 'Integral Concrete Waterproofer',
+    coverageRate: 0.25,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: Supplied in 25 L pails, 200 L drums & 25 kg bags',
+  },
+  'Elastoclad-white': {
+    packSize: '20 L Pail',
+    colors: 'White',
+    origin: 'Cormix International',
+    standard: 'Elastomeric Acrylic Roof & Wall Coating',
+    coverageRate: 0.47,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Minimum 2 coats • 2.13 m²/L per coat (0.47 L/m² per coat)',
+  },
+  'ELASTOCLOTHE': {
+    packSize: '20 L Pail',
+    colors: 'White',
+    origin: 'Cormix International',
+    standard: 'Reinforced Elastomeric Waterproofing System',
+    coverageRate: 0.47,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: Minimum 2 coats over mesh • 2.13 m²/L per coat',
+  },
+  'Condur CF HP Impregnation': {
+    packSize: '15 kg Set',
+    colors: 'Clear / Amber Resin',
+    origin: 'Cormix International',
+    standard: 'CFRP Structural Epoxy Saturant',
+    coverageRate: 0.45,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 0.65 kg/m² (1st layer) + 0.25 kg/m² (2nd seal coat) • 15 kg set',
+  },
+  'Condur CF HP Fabric': {
+    packSize: '50 m² Roll (0.5m × 100m)',
+    colors: 'Carbon Black',
+    origin: 'Cormix International',
+    standard: 'High-Tensile 300 gsm Carbon Fiber Fabric',
+    coverageRate: 1.0,
+    coverageUnit: 'm²',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 0.5 m × 100 m roll (50 m²/roll) • Pair with Condur CF HP Impregnation',
+  },
+  'Congard Zinc': {
+    packSize: '10 kg Set',
+    colors: 'Grey',
+    origin: 'Cormix International',
+    standard: '2K Zinc-Rich Epoxy Rebar Primer',
+    coverageRate: 0.18,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 11.8 m²/L @ 50 µm DFT (density 2.14 kg/L ≈ 5.5 m²/kg/coat) • 10 kg set',
+  },
+  'CONTOP S': {
+    packSize: '25 L · 200 L',
+    colors: 'Clear Liquid',
+    origin: 'Cormix International',
+    standard: 'Liquid Concrete Surface Hardener & Densifier',
+    coverageRate: 0.17,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 6 m²/L per coat (0.17 L/m²) • 25 L pail / 200 L drum',
+  },
+  'FLOORGARD HP': {
+    packSize: '30 kg · 50 kg Sets',
+    colors: 'Industrial Grey / Custom RAL',
+    origin: 'Cormix • Megakem Flooring Systems',
+    standard: 'High-Performance 2K Epoxy Floor Coating',
+    coverageRate: 0.31,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 2 coats (400–450 µm floors) • 3.2 m²/kg/coat (5 m²/L/coat) • 30/50 kg packs',
+  },
+  'FLOORGARD PRIMER': {
+    packSize: '30 kg Set',
+    colors: 'Clear / Amber',
+    origin: 'Cormix • Megakem Flooring Systems',
+    standard: 'Solvent-Free 2K Epoxy Floor Primer',
+    coverageRate: 0.2,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 coat • 5 m²/L per coat (0.20 L/m²) • 30 kg Part A + B set',
+  },
+  'FLOORGARD SLT': {
+    packSize: '5 kg · 20 kg Sets',
+    colors: 'Industrial Grey / Custom RAL',
+    origin: 'Megakem Flooring Systems',
+    standard: 'Self-Leveling Epoxy Flooring System',
+    coverageRate: 1.5,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Nominal TDS: ~1.5 kg/m² per mm thickness (2 coats / 2 mm system = ~3.0 kg/m²)',
+  },
+  'MEGAKEM EPICOAL EPOXY COAL TAR': {
+    packSize: '1 kg 2K Set',
+    colors: 'Black',
+    origin: 'Made in Sri Lanka',
+    standard: '2K Coal Tar Epoxy Protective Coating',
+    coverageRate: 0.4,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: ~2.5 m²/L per coat (0.40 L/m²) • 2 coats • 1 kg 2K pack',
+  },
+  'Bitumix Rubberized crack sealant': {
+    packSize: '4 L · 20 L · 200 L',
+    colors: 'Black',
+    origin: 'Bitumix • Megakem Approved',
+    standard: 'Rubberized Bituminous Crack Sealant',
+    coverageRate: 0.2,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    linearNote: '~20 linear m per 1 L (5 mm crack)',
+    coverageNote: 'Official TDS: ~20 m of 5 mm wide crack per 1 L • Available in 4 L, 20 L & 200 L drums',
+  },
+  'Seal Coat': {
+    packSize: '20 L Pack',
+    colors: 'Black',
+    origin: 'Bitumix • Megakem Approved',
+    standard: 'Asphalt & Concrete Resurfacer Seal Coat',
+    coverageRate: 1.08,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: ~10 sq.ft/L (~0.93 m²/L) • 1 coat • 20 L pack',
+  },
+  'BITUMIX Wood Preservative clear': {
+    packSize: '4 L · 10 L · 200 L',
+    colors: 'Clear',
+    origin: 'Bitumix • Megakem Approved',
+    standard: 'Fungicidal & Insecticidal Wood Preservative',
+    coverageRate: 0.14,
+    coverageUnit: 'L',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 5–10 m²/L per coat • 2 coats • 4 L, 10 L & 200 L drums',
+  },
+  'Oxidized Bitumen 85/25': {
+    packSize: '25 kg Bag',
+    colors: 'Black',
+    origin: 'Megakem Road & Civil',
+    standard: 'Blown Oxidized Bitumen Grade 85/25',
+    coverageRate: 1.5,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 25 kg poly bag • Hot-applied ~1.5 kg/m² per coat',
+  },
+  'Cormix Latex': {
+    packSize: '25 L · 200 L',
+    colors: 'Milky White Liquid',
+    origin: 'Cormix International',
+    standard: 'SBR Polymer Bonding Agent',
+    coverageRate: 0.25,
+    coverageUnit: 'L',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 25 L pails & 200 L drums • ~0.25 L/m² bonding coat',
+  },
+  'Condur SC': {
+    packSize: '2 kg · 20 kg',
+    colors: 'Grey',
+    origin: 'Cormix International',
+    standard: 'Structural Epoxy Adhesive (3:1)',
+    coverageRate: 1.5,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: Mix 3:1 by volume • Supplied in 2 kg & 20 kg packs',
+  },
+  'Contite PU 100E/E101': {
+    packSize: '2 kg · 20 kg Can',
+    colors: 'Amber Resin',
+    origin: 'Cormix International',
+    standard: 'Polyurethane Water-Stop Injection Resin',
+    coverageRate: 0.5,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 2 kg & 20 kg cans (consumption depends on crack volume)',
+  },
+  'Contite G600': {
+    packSize: '10 kg · 20 kg Can',
+    colors: 'Resin',
+    origin: 'Cormix International',
+    standard: 'Hydrophilic Injection Grout Resin',
+    coverageRate: 0.5,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 10 kg & 20 kg cans (consumption depends on void/crack volume)',
   },
   'Bitumat Fiberlon': {
     packSize: '1m × 10m Rolls (4mm)',
     colors: 'Black / Mineral Granule',
     origin: 'Bitumat • Megakem Approved',
     standard: 'Torch-Applied Bituminous Membrane • 10-Year Warranty',
+    coverageRate: 1.1,
+    coverageUnit: 'm²',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 roll (1m × 10m = 10 m²) covers ~9.0 m² net allowing 10% side/end laps',
     overview:
       'High-performance torch-applied APP/SBS modified bituminous waterproofing membrane (including Bitumode Delta-P high-rise roof systems) delivering long-term protection for exposed roof slabs and landscaped terrace decks.',
-  },
-  'Contite WS2': {
-    packSize: '25 kg + Liquid Set',
-    colors: 'Cement Grey',
-    origin: 'Cormix International',
-    standard: 'Flexible Polymer Cementitious Membrane',
-    overview:
-      'Two-component flexible polymer-modified cementitious waterproofing membrane engineered for concrete water-retaining structures, basements, wet areas, and roof slabs.',
   },
   'MEGABOND STANDARD': {
     packSize: '25 kg Bag',
     colors: 'Grey',
     origin: 'Made in Sri Lanka',
     standard: 'Polymer-Modified Tile Adhesive',
+    coverageRate: 6.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 bed • Standard 6–8 kg/m² (25 kg bag)',
     overview:
       'High-performance polymer-modified tile adhesive for internal and external walls and floors, terracotta, ceramic, and porcelain tiles with excellent bond strength and workability.',
     zones: ['Internal & External Walls', 'Floor Tiles', 'Terracotta', 'Ceramic & Porcelain Tiles'],
@@ -627,6 +1544,10 @@ const PRODUCT_SPECS_MAP = {
     colors: 'Grey',
     origin: 'Made in Sri Lanka',
     standard: 'Enhanced Polymer-Modified Tile Adhesive',
+    coverageRate: 8.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 bed • Super & Ultra 8–10 kg/m² (25 kg bag)',
     overview:
       'High-performance polymer-modified tile adhesive engineered for tile-on-tile applications, granite, vitrified tiles, and demanding commercial installations.',
     zones: ['Tile on Tile', 'Granite Slabs', 'Vitrified Tiles', 'Walls & Floors'],
@@ -636,6 +1557,10 @@ const PRODUCT_SPECS_MAP = {
     colors: 'Grey / White',
     origin: 'Made in Sri Lanka',
     standard: 'Ultra High-Strength Deformable Adhesive',
+    coverageRate: 8.0,
+    coverageUnit: 'kg',
+    defaultCoats: 1,
+    coverageNote: 'Official TDS: 1 bed • Super & Ultra 8–10 kg/m² (25 kg bag)',
     overview:
       'Ultra-high-strength polymer-modified tile adhesive specially formulated for swimming pools, glass mosaics, marble, engineered stones, and quartz installations.',
     zones: ['Swimming Pools', 'Glass & Marble', 'Engineered Stones & Quartz', 'Heavy-Duty Commercial'],
@@ -645,18 +1570,94 @@ const PRODUCT_SPECS_MAP = {
     colors: 'White',
     origin: 'Made in Sri Lanka',
     standard: 'Polymer-Modified Cementitious Skim Coat',
+    coverageRate: 1.5,
+    coverageUnit: 'kg',
+    defaultCoats: 2,
+    coverageNote: 'Official TDS: 1.5 kg/m² @ 1.0 mm coat • Apply 2 coats (20 kg bag)',
     overview:
       'Polymer-modified cementitious skim coat providing a smooth, durable, weather-resistant base for exterior and interior paint and cement-based decorative coatings.',
     zones: ['Exterior Façades', 'Interior Plastered Walls', 'Decorative Paint Base'],
   },
 };
 
+function inferCoverageDefaults(product, specOverride) {
+  const packStr = String(specOverride.packSize || product.packSize || '').toLowerCase();
+  const nameLower = String(product.name || '').toLowerCase();
+  const isLiquidPack =
+    /\b\d+(?:\.\d+)?\s*(l|ltr|ml)\b/i.test(packStr) && !/\b\d+(?:\.\d+)?\s*kg\b/i.test(packStr);
+  const isLiquidName =
+    /(primer|emulsion|curing|concure|corcure|release|strike|killer|remover|preservative|sbr|latex|dpc|b\s*5010|sealant|pu90)/i.test(
+      nameLower
+    );
+
+  const coverageUnit =
+    product.coverageUnit ||
+    specOverride.coverageUnit ||
+    (isLiquidPack || isLiquidName ? 'L' : 'kg');
+
+  let defaultRate = 1.0;
+  let defaultCoats = 2;
+
+  if (product.categorySlug === 'tile-adhesives-wall-putty-and-plaster-products') {
+    defaultRate = /grout/i.test(nameLower) ? 0.45 : /skim|coat|putty/i.test(nameLower) ? 1.2 : 3.5;
+    defaultCoats = /skim|coat|putty/i.test(nameLower) ? 2 : 1;
+  } else if (product.categorySlug === 'anticorrosive-and-protective-coatings') {
+    defaultRate = 0.28;
+    defaultCoats = 2;
+  } else if (product.categorySlug === 'joint-sealants-joint-fillers') {
+    defaultRate = 0.15;
+    defaultCoats = 1;
+  } else if (product.categorySlug === 'industrial-architectural-flooring') {
+    defaultRate = /primer/i.test(nameLower) ? 0.25 : /contop/i.test(nameLower) ? 4.0 : 1.2;
+    defaultCoats = /primer|contop/i.test(nameLower) ? 1 : 2;
+  } else if (product.categorySlug === 'concrete-repair-grouts-anchoring-and-other-auxiliary-products') {
+    defaultRate = isLiquidPack || isLiquidName ? 0.2 : /grout|patch|plug/i.test(nameLower) ? 16.0 : 1.0;
+    defaultCoats = 1;
+  } else if (product.categorySlug === 'road-civil-construction-speciality-products') {
+    defaultRate = isLiquidPack || isLiquidName ? 0.45 : 1.5;
+    defaultCoats = 1;
+  } else if (product.categorySlug === 'plant-protection-for-plantations') {
+    defaultRate = 0.2;
+    defaultCoats = 1;
+  }
+
+  return {
+    coverageRate: Number(product.coverageRate) || Number(specOverride.coverageRate) || defaultRate,
+    coverageUnit,
+    defaultCoats: Number(product.defaultCoats) || Number(specOverride.defaultCoats) || defaultCoats,
+    coverageNote:
+      product.coverageNote ||
+      specOverride.coverageNote ||
+      `Estimated nominal TDS rate ~${Number(product.coverageRate) || Number(specOverride.coverageRate) || defaultRate} ${coverageUnit}/m² per coat`,
+  };
+}
+
+function applyOverride(product, overrides) {
+  const ov = overrides[product.id];
+  if (!ov) return product;
+  return {
+    ...product,
+    ...ov,
+    hasOverride: true,
+    hasProductPhoto: ov.image ? true : product.hasProductPhoto,
+  };
+}
+
+export function getAllProductsIncludingHidden() {
+  const overrides = getProductOverrides();
+  const base = [...getCustomProducts(), ...COMPLETE_PRODUCTS].map((p) =>
+    applyOverride(p, overrides)
+  );
+  // Featured products float cleanly to top while preserving order
+  return base.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+}
+
 export function getAllProducts() {
-  return [...getCustomProducts(), ...COMPLETE_PRODUCTS];
+  return getAllProductsIncludingHidden().filter((p) => !p.hidden && !p.deleted);
 }
 
 export function getProductDetails(productId) {
-  const all = getAllProducts();
+  const all = getAllProductsIncludingHidden();
   const product = all.find((p) => p.id === productId);
   if (!product) return null;
 
@@ -664,23 +1665,53 @@ export function getProductDetails(productId) {
   const profile = CATEGORY_PROFILES[product.categorySlug] || DEFAULT_PROFILE;
   const specOverride = PRODUCT_SPECS_MAP[product.name] || {};
 
-  const related = all.filter(
-    (p) => p.categorySlug === product.categorySlug && p.id !== product.id
-  ).slice(0, 4);
+  const related = getAllProducts()
+    .filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id)
+    .slice(0, 4);
+
+  const rawColors = product.colors || specOverride.colors || '';
+  const hasRealProductPack =
+    product.packSize && !/^standard(\s+industrial)?\s+pack/i.test(String(product.packSize).trim());
+  const resolvedPackSize =
+    (hasRealProductPack ? product.packSize : null) ||
+    specOverride.packSize ||
+    product.packSize ||
+    'Standard Industrial Packaging (See TDS)';
+
+  const enrichedSizesColors =
+    product.sizeLineup || product.colorOptions
+      ? {
+          cleanPackSize: hasRealProductPack ? product.packSize : resolvedPackSize,
+          sizeLineup: product.sizeLineup || [],
+          colorOptions:
+            product.colorOptions && product.colorOptions.length > 0
+              ? product.colorOptions
+              : buildSizeAndColorData({ ...product, colors: rawColors }, product.image).colorOptions,
+        }
+      : buildSizeAndColorData({ ...product, colors: rawColors }, product.image);
+
+  const coverageDefaults = inferCoverageDefaults(product, specOverride);
 
   return {
     ...product,
     categorySummary: categoryObj?.summary || '',
-    overview: specOverride.overview || product.description || profile.overviewFallback,
-    packSize: product.packSize || specOverride.packSize || 'Standard Industrial Packaging (See TDS)',
-    colors: product.colors || specOverride.colors || 'Standard Technical Grade',
+    overview: stripHtml(product.overview || specOverride.overview || product.description || profile.overviewFallback),
+    packSize: enrichedSizesColors.cleanPackSize || resolvedPackSize,
+    colors: rawColors || (enrichedSizesColors.colorOptions.length > 0 ? enrichedSizesColors.colorOptions.map((c) => c.name).join(' / ') : 'Standard Technical Grade'),
+    sizeLineup: enrichedSizesColors.sizeLineup,
+    colorOptions: enrichedSizesColors.colorOptions,
     origin: product.origin || specOverride.origin || 'Megakem Quality Assured',
-    standard: specOverride.standard || 'ISO 9001:2015 Certified System',
-    linkedService: profile.linkedService,
+    standard: product.standard || specOverride.standard || 'ISO 9001:2015 Certified System',
+    coverageRate: coverageDefaults.coverageRate,
+    coverageUnit: coverageDefaults.coverageUnit,
+    defaultCoats: coverageDefaults.defaultCoats,
+    coverageNote: coverageDefaults.coverageNote,
+    linearNote: product.linearNote || specOverride.linearNote || null,
+    linkedService: product.linkedService || profile.linkedService,
     warrantyBadge: profile.warrantyBadge,
-    zones: specOverride.zones || profile.zones,
-    advantages: profile.advantages,
-    workflow: profile.workflow,
+    zones: Array.isArray(product.zones) && product.zones.length > 0 ? product.zones : (specOverride.zones || profile.zones),
+    advantages: Array.isArray(product.advantages) && product.advantages.length > 0 ? product.advantages : profile.advantages,
+    workflow: Array.isArray(product.workflow) && product.workflow.length > 0 ? product.workflow : profile.workflow,
     applicationImages: profile.applicationImages,
     related,
   };

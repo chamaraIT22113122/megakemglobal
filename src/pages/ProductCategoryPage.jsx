@@ -4,6 +4,7 @@ import { FileDown, ArrowRight, ArrowLeft, Phone, Layers, CheckCircle2 } from 'lu
 import PageHeader from '../components/PageHeader';
 import { Reveal, HydroSection } from '../components/MotionReveal';
 import { PRODUCT_CATEGORIES } from '../data/categoriesData';
+import { getAllProducts } from '../data/productCatalog';
 import { BRAND } from '../data/siteData';
 
 export default function ProductCategoryPage() {
@@ -12,6 +13,11 @@ export default function ProductCategoryPage() {
   const category = useMemo(
     () => PRODUCT_CATEGORIES.find((c) => c.slug === slug) || PRODUCT_CATEGORIES[0],
     [slug]
+  );
+
+  const categoryProducts = useMemo(
+    () => getAllProducts().filter((p) => p.categorySlug === category.slug),
+    [category.slug]
   );
 
   // Extract clean filename label from TDS PDF URL
@@ -36,12 +42,6 @@ export default function ProductCategoryPage() {
       return true;
     });
   }, [category.tdsLinks]);
-
-  // Filter valid image extensions for product gallery
-  const validGallery = useMemo(
-    () => category.productImages.filter((src) => /\.(png|jpe?g|webp|gif)$/i.test(src)),
-    [category.productImages]
-  );
 
   return (
     <div>
@@ -71,8 +71,8 @@ export default function ProductCategoryPage() {
               </div>
             </Reveal>
 
-            {/* Product Packaging & Application Gallery */}
-            {validGallery.length > 0 && (
+            {/* Product Packaging & Application Gallery — Clickable Cards Linking Directly to Product Details */}
+            {categoryProducts.length > 0 && (
               <Reveal>
                 <div className="rounded-3xl bg-white border border-slate-200 p-7 sm:p-8 shadow-sm">
                   <div className="flex items-center justify-between mb-6">
@@ -85,39 +85,34 @@ export default function ProductCategoryPage() {
                       </h2>
                     </div>
                     <span className="rounded-full bg-[#0d446c]/5 px-3 py-1 text-xs font-bold text-[#0d446c]">
-                      {validGallery.length} Items
+                      {categoryProducts.length} Items
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                    {validGallery.map((imgSrc, i) => {
-                      const label = imgSrc
-                        .split('/')
-                        .pop()
-                        ?.replace(/-\d+x\d+_[a-f0-9]+\.[a-z]+$/i, '')
-                        .replace(/_[a-f0-9]+\.[a-z]+$/i, '')
-                        .replace(/[-_]+/g, ' ')
-                        .trim();
-                      return (
-                        <div
-                          key={imgSrc}
-                          className="group rounded-2xl border border-slate-100 bg-slate-50/70 p-3 flex flex-col items-center text-center hover:bg-white hover:shadow-md transition-all"
-                        >
-                          <div className="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2 overflow-hidden">
-                            <img
-                              src={imgSrc}
-                              alt={label || `Product ${i + 1}`}
-                              className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
-                              loading="lazy"
-                            />
-                          </div>
-                          {label && (
-                            <span className="mt-2.5 text-[11px] font-bold text-[#0d446c] line-clamp-2 leading-tight">
-                              {label}
-                            </span>
-                          )}
+                    {categoryProducts.map((prod) => (
+                      <Link
+                        key={prod.id}
+                        to={`/product/${prod.id}`}
+                        className="group rounded-2xl border border-slate-100 bg-slate-50/70 p-3 flex flex-col items-center text-center hover:bg-white hover:border-[#194da0]/30 hover:shadow-md transition-all"
+                      >
+                        <div className="w-full aspect-square rounded-xl bg-white flex items-center justify-center p-2.5 overflow-hidden">
+                          <img
+                            src={prod.image}
+                            alt={prod.name}
+                            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
+                          />
                         </div>
-                      );
-                    })}
+                        <span className="mt-2.5 text-[11px] font-bold text-[#0d446c] group-hover:text-[#194da0] line-clamp-2 leading-tight transition-colors">
+                          {prod.name}
+                        </span>
+                        {prod.packSize && (
+                          <span className="mt-1 text-[10px] font-semibold text-slate-400 line-clamp-1">
+                            {prod.packSize}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
                   </div>
                 </div>
               </Reveal>

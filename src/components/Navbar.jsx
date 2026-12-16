@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Phone,
   Menu,
   X,
   ArrowUpRight,
@@ -44,7 +43,9 @@ const SECONDARY_DRAWER_ITEMS = [
   { label: 'About Us & Leadership', to: '/about-us' },
   { label: 'Megakem Lanka', to: '/megakem-lanka' },
   { label: 'Megakem Engineering', to: '/megakem-engineering' },
-  { label: 'Projects (Sri Lanka & Maldives)', to: '/projects' },
+  { label: 'Megakem Maldives', to: '/maldives' },
+  { label: 'Pack-Size Estimator', to: '/estimator' },
+  { label: 'Projects', to: '/projects' },
   { label: 'Channel Network', to: '/channel-network' },
   { label: 'Our Suppliers', to: '/our-suppliers' },
   { label: 'Careers', to: '/careers' },
@@ -81,14 +82,13 @@ export default function Navbar({ onOpenSearch }) {
 
   const isAdmin = location.pathname.startsWith('/admin');
   const hasDarkHero = !isAdmin;
-  const useLightText = hasDarkHero && !scrolled;
 
   return (
     <header
       className={`${
         hasDarkHero ? 'fixed' : 'sticky'
       } top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? 'px-3 sm:px-6 pt-3' : 'px-0 pt-0'
+        scrolled ? 'px-3 sm:px-5 pt-2.5' : 'px-0 pt-0'
       }`}
     >
       <div
@@ -96,31 +96,25 @@ export default function Navbar({ onOpenSearch }) {
         onMouseMove={handleMouseMove}
         className={`hydro-nav-glass relative mx-auto transition-all duration-500 ${
           scrolled
-            ? 'max-w-7xl rounded-2xl bg-white/88 backdrop-blur-2xl border border-[#0d446c]/12 shadow-[0_18px_48px_-14px_rgba(13,68,108,0.22)]'
-            : hasDarkHero
-            ? 'max-w-full bg-gradient-to-b from-[#0d446c]/80 via-[#0d446c]/35 to-transparent backdrop-blur-md border-b border-white/12'
-            : 'max-w-full bg-white/95 backdrop-blur-xl border-b border-slate-200/80'
+            ? 'max-w-7xl rounded-2xl bg-[#0d446c]/72 backdrop-blur-2xl border border-[#05c3f5]/25 shadow-[0_18px_48px_-14px_rgba(4,18,32,0.62)]'
+            : 'max-w-full bg-gradient-to-b from-[#0d446c]/78 via-[#0d446c]/42 to-transparent backdrop-blur-md border-b border-white/12'
         }`}
       >
-        <div className="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-2 sm:gap-3">
-          {/* Official Brand Logo */}
+        <div className="relative z-10 mx-auto max-w-7xl px-3 sm:px-5 lg:px-6 h-[68px] flex items-center justify-between gap-2 sm:gap-3">
+          {/* Official White Brand Logo */}
           <Link to="/" className="flex items-center gap-2 shrink-0 group focus:outline-none">
             <img
-              src={useLightText ? BRAND.logoWhite : BRAND.logoColor}
+              src={BRAND.logoWhite}
               alt="MEGAKEM — Where Trust Meets Excellence"
-              className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+              className="h-9 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.04]"
             />
           </Link>
 
-          {/* FULL DESKTOP NAVIGATION (lg+) — Direct links, zero dropdown */}
+          {/* FULL DESKTOP NAVIGATION (lg+) — Blue Translucent Glass Pill */}
           <nav
             aria-label="Primary"
             onMouseLeave={() => setHoveredNav(null)}
-            className={`hidden lg:flex items-center gap-0.5 rounded-full p-1 border transition-colors ${
-              useLightText
-                ? 'bg-white/10 border-white/15 backdrop-blur-md'
-                : 'bg-[#f3f7fb]/95 border-[#0d446c]/10 shadow-inner'
-            }`}
+            className="hidden lg:flex items-center gap-0.5 rounded-full p-1 bg-[#041a30]/35 border border-white/15 backdrop-blur-md isolate"
           >
             {DESKTOP_NAV_ITEMS.map((item) => {
               const isActive = item.match(location.pathname);
@@ -130,54 +124,38 @@ export default function Navbar({ onOpenSearch }) {
                   key={item.id}
                   to={item.to}
                   onMouseEnter={() => setHoveredNav(item.id)}
-                  className={`relative px-3 xl:px-3.5 py-2 text-xs xl:text-[13px] font-bold tracking-wide whitespace-nowrap rounded-full transition-colors duration-200 ${
+                  className={`relative px-2.5 xl:px-3.5 py-1.5 text-xs xl:text-[13px] font-bold tracking-wide whitespace-nowrap rounded-full transition-colors duration-200 ${
                     isActive
-                      ? useLightText
-                        ? 'text-[#0d446c]'
-                        : 'text-[#bdd630]'
+                      ? 'text-[#041220]'
                       : isHighlighted
-                      ? useLightText
-                        ? 'text-white'
-                        : 'text-[#0d446c]'
-                      : useLightText
-                      ? 'text-white/85'
-                      : 'text-[#0d446c]/75'
+                      ? 'text-white'
+                      : 'text-white/80 hover:text-white'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="megakemActiveLiquidPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={`absolute inset-0 rounded-full -z-10 ${
-                        useLightText
-                          ? 'bg-[#bdd630] shadow-[0_4px_16px_rgba(189,214,48,0.45)]'
-                          : 'bg-gradient-to-r from-[#0d446c] to-[#194da0] shadow-[0_6px_18px_-4px_rgba(13,68,108,0.45)]'
-                      }`}
+                      className="absolute inset-0 rounded-full bg-[#bdd630] shadow-[0_4px_16px_rgba(189,214,48,0.45)] z-0"
                     />
                   )}
                   {!isActive && hoveredNav === item.id && (
                     <motion.span
                       layoutId="megakemHoverLiquidPill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className={`absolute inset-0 rounded-full -z-20 ${
-                        useLightText ? 'bg-white/14' : 'bg-white shadow-xs'
-                      }`}
+                      className="absolute inset-0 rounded-full bg-white/14 z-0"
                     />
                   )}
-                  {t(item.key)}
+                  <span className="relative z-10">{t(item.key)}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* TABLET & MOBILE MAIN NAVIGATION BAR (< lg) — Main options always visible, others in 3-line menu */}
+          {/* TABLET & MOBILE MAIN NAVIGATION BAR (< lg) */}
           <nav
             aria-label="Main Quick Navigation"
-            className={`flex lg:hidden items-center gap-0.5 sm:gap-1 rounded-full p-1 border overflow-x-auto no-scrollbar ${
-              useLightText
-                ? 'bg-white/10 border-white/15 backdrop-blur-md'
-                : 'bg-[#f3f7fb]/95 border-[#0d446c]/10'
-            }`}
+            className="flex lg:hidden items-center gap-0.5 sm:gap-1 rounded-full p-1 bg-[#041a30]/35 border border-white/15 backdrop-blur-md overflow-x-auto no-scrollbar"
           >
             {PRIMARY_NAV_ITEMS.map((item) => {
               const isActive = item.match(location.pathname);
@@ -187,12 +165,8 @@ export default function Navbar({ onOpenSearch }) {
                   to={item.to}
                   className={`px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
                     isActive
-                      ? useLightText
-                        ? 'bg-[#bdd630] text-[#0d446c]'
-                        : 'bg-[#0d446c] text-[#bdd630] shadow-xs'
-                      : useLightText
-                      ? 'text-white/90 hover:text-white'
-                      : 'text-[#0d446c]/80 hover:text-[#0d446c]'
+                      ? 'bg-[#bdd630] text-[#041220] shadow-xs'
+                      : 'text-white/85 hover:text-white'
                   }`}
                 >
                   {t(item.key)}
@@ -201,17 +175,14 @@ export default function Navbar({ onOpenSearch }) {
             })}
           </nav>
 
-          {/* Right Utility: Tri-Lingual EN/SI/TA + Search + CTA + 3-Line Menu */}
+          {/* Right Utility: Tri-Lingual EN/SI/TA + Search + CTA + 3-Line Menu (No Phone Number) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Tri-Lingual Language Switcher (EN | සිං | தமி) */}
             <div
               role="group"
               aria-label="Select Language"
-              className={`hidden sm:inline-flex items-center rounded-full p-0.5 border text-[10px] font-extrabold ${
-                useLightText
-                  ? 'bg-white/10 border-white/20 text-white'
-                  : 'bg-[#f3f7fb] border-[#0d446c]/12 text-[#0d446c]'
-              }`}
+              data-no-translate="true"
+              className="hidden sm:inline-flex items-center rounded-full p-0.5 bg-[#041a30]/35 border border-white/20 text-[10px] font-extrabold text-white"
             >
               {LANGUAGES.map((l) => (
                 <button
@@ -220,68 +191,37 @@ export default function Navbar({ onOpenSearch }) {
                   onClick={() => setLang(l.code)}
                   className={`px-2 py-1 rounded-full transition-all cursor-pointer ${
                     lang === l.code
-                      ? useLightText
-                        ? 'bg-[#bdd630] text-[#0d446c]'
-                        : 'bg-[#0d446c] text-[#bdd630]'
-                      : 'opacity-70 hover:opacity-100'
+                      ? 'bg-[#bdd630] text-[#041220]'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
                   {l.short}
                 </button>
               ))}
             </div>
+
             {onOpenSearch && (
               <button
                 type="button"
                 onClick={onOpenSearch}
                 aria-label="Search products, services, and projects"
-                className={`group inline-flex items-center gap-2 rounded-full p-2 xl:px-3 xl:py-2 text-xs font-bold border transition-all cursor-pointer ${
-                  useLightText
-                    ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
-                    : 'bg-[#f3f7fb] border-[#0d446c]/12 text-[#0d446c] hover:border-[#05c3f5] hover:bg-white'
-                }`}
+                className="group inline-flex items-center gap-1.5 rounded-full p-2 xl:px-3 xl:py-1.5 text-xs font-bold bg-[#041a30]/35 border border-white/20 text-white hover:bg-white/15 hover:border-[#05c3f5]/60 transition-all cursor-pointer"
               >
-                <Search
-                  className={`w-3.5 h-3.5 transition-colors ${
-                    useLightText
-                      ? 'text-[#bdd630] group-hover:text-white'
-                      : 'text-[#194da0] group-hover:text-[#05c3f5]'
-                  }`}
-                />
+                <Search className="w-3.5 h-3.5 text-[#bdd630] group-hover:text-white transition-colors" />
                 <span className="hidden xl:inline text-[11px] font-bold">Search</span>
-                <kbd
-                  className={`hidden xl:inline-block font-mono text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                    useLightText
-                      ? 'bg-white/15 text-white/80'
-                      : 'bg-white border border-slate-200 text-slate-400'
-                  }`}
-                >
+                <kbd className="hidden xl:inline-block font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/15 text-white/80">
                   ⌘K
                 </kbd>
               </button>
             )}
 
-            <a
-              href={`tel:${BRAND.hotline}`}
-              className={`hidden 2xl:inline-flex items-center gap-1.5 text-xs font-bold transition-colors tabular-nums ${
-                useLightText ? 'text-white/90 hover:text-[#bdd630]' : 'text-[#0d446c]/80 hover:text-[#194da0]'
-              }`}
-            >
-              <Phone className="w-3.5 h-3.5 text-[#05c3f5]" />
-              <span>{BRAND.hotlineDisplay}</span>
-            </a>
-
             <Link
               to="/contact-us"
-              className={`hydro-sheen hidden md:inline-flex items-center gap-1.5 rounded-full px-4 lg:px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] transition-all ${
-                useLightText
-                  ? 'bg-[#bdd630] text-[#0d446c] hover:bg-[#cbe33c] shadow-[0_8px_24px_-6px_rgba(189,214,48,0.65)]'
-                  : 'bg-gradient-to-r from-[#0d446c] to-[#194da0] text-white hover:shadow-[0_10px_28px_-6px_rgba(25,77,160,0.55)]'
-              }`}
+              className="hydro-sheen hidden md:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.12em] whitespace-nowrap shrink-0 bg-[#bdd630] text-[#041220] hover:bg-[#cbe33c] shadow-[0_8px_24px_-6px_rgba(189,214,48,0.55)] transition-all"
             >
-              <Droplets className={`w-3.5 h-3.5 ${useLightText ? 'text-[#0d446c]' : 'text-[#05c3f5]'}`} />
+              <Droplets className="w-3.5 h-3.5 text-[#0d446c]" />
               {t('getInTouch')}
-              <ArrowUpRight className={`w-3.5 h-3.5 ${useLightText ? 'text-[#0d446c]' : 'text-[#bdd630]'}`} />
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#041220]" />
             </Link>
 
             {/* 3-Line Menu Icon for Secondary Pages on Tablet & Mobile */}
@@ -289,11 +229,7 @@ export default function Navbar({ onOpenSearch }) {
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open more navigation options'}
-              className={`lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border transition-colors cursor-pointer ${
-                useLightText
-                  ? 'border-white/25 text-white hover:bg-white/10'
-                  : 'border-[#0d446c]/15 text-[#0d446c] hover:bg-[#f3f7fb]'
-              }`}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-white/25 text-white hover:bg-white/15 transition-colors cursor-pointer"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -301,7 +237,7 @@ export default function Navbar({ onOpenSearch }) {
         </div>
       </div>
 
-      {/* Tablet & Mobile 3-Line Drawer — Secondary Navigation & Quick Actions */}
+      {/* Tablet & Mobile 3-Line Drawer — Matching Blue Translucent Glass */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -309,12 +245,12 @@ export default function Navbar({ onOpenSearch }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden mt-2 mx-2 sm:mx-4 rounded-2xl bg-white/98 backdrop-blur-2xl border border-[#0d446c]/12 shadow-2xl max-h-[80vh] overflow-y-auto"
+            className="lg:hidden mt-2 mx-2 sm:mx-4 rounded-2xl bg-[#0a2f52]/92 backdrop-blur-2xl border border-[#05c3f5]/25 text-white shadow-2xl max-h-[80vh] overflow-y-auto"
           >
             <div className="p-4 space-y-3">
               {/* Mobile Language Selector */}
-              <div className="flex sm:hidden items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <div className="flex sm:hidden items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#05c3f5]">
                   Language
                 </span>
                 <div className="inline-flex items-center gap-1">
@@ -325,8 +261,8 @@ export default function Navbar({ onOpenSearch }) {
                       onClick={() => setLang(l.code)}
                       className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer ${
                         lang === l.code
-                          ? 'bg-[#0d446c] text-[#bdd630]'
-                          : 'bg-[#f3f7fb] text-[#0d446c]'
+                          ? 'bg-[#bdd630] text-[#041220]'
+                          : 'bg-white/10 text-white/85'
                       }`}
                     >
                       {l.label}
@@ -335,7 +271,7 @@ export default function Navbar({ onOpenSearch }) {
                 </div>
               </div>
 
-              <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 px-2">
+              <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#05c3f5] px-2">
                 {t('morePages')}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
@@ -343,27 +279,20 @@ export default function Navbar({ onOpenSearch }) {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#0d446c] hover:bg-[#f3f7fb]"
+                    className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-[#bdd630] transition-colors"
                   >
                     {item.label}
                   </Link>
                 ))}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <a
-                  href={`tel:${BRAND.hotline}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f3f7fb] border border-slate-200 px-4 py-2.5 text-xs font-extrabold text-[#0d446c] tabular-nums"
-                >
-                  <Phone className="w-3.5 h-3.5 text-[#194da0]" />
-                  {BRAND.hotlineDisplay}
-                </a>
+              <div className="pt-3 border-t border-white/10">
                 <Link
                   to="/contact-us"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0d446c] to-[#194da0] px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-white"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#bdd630] px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#041220] hover:bg-[#cbe33c] transition-colors"
                 >
-                  Get in Touch
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#bdd630]" />
+                  {t('getInTouch')}
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>

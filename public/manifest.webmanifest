@@ -1,0 +1,36 @@
+{
+  "name": "MEGAKEM — Field & Construction Chemicals",
+  "short_name": "MEGAKEM",
+  "description": "Offline-ready Product TDS Catalog, Multi-Surface Pack Estimator, and Island-Wide Channel Network for Megakem Sri Lanka & Maldives.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#041220",
+  "theme_color": "#0d446c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/images/logo-color.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Product Catalog & TDS",
+      "url": "./our-products",
+      "description": "Browse 77+ Megakem construction chemicals offline"
+    },
+    {
+      "name": "Pack-Size Estimator",
+      "url": "./estimator",
+      "description": "Calculate exact Megakem pack sizes across multiple zones"
+    },
+    {
+      "name": "Channel Network Map",
+      "url": "./channel-network",
+      "description": "Find nearest Megakem regional outlet"
+    }
+  ]
+}

@@ -33,7 +33,15 @@ export function SpecCartProvider({ children }) {
   };
 
   const addItem = (product) => {
-    if (items.some((i) => i.id === product.id)) {
+    const existing = items.find((i) => i.id === product.id);
+    if (existing) {
+      if (product.quantityNote && product.quantityNote !== existing.quantityNote) {
+        persist(
+          items.map((i) =>
+            i.id === product.id ? { ...i, quantityNote: product.quantityNote } : i
+          )
+        );
+      }
       setDrawerOpen(true);
       return;
     }
@@ -45,6 +53,7 @@ export function SpecCartProvider({ children }) {
         category: product.category,
         packSize: product.packSize || 'Standard Pack',
         image: product.image,
+        quantityNote: product.quantityNote || '',
       },
     ]);
   };

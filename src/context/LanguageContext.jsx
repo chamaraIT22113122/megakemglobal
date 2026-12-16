@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'megakem_lang_v1';
+const CACHE_PREFIX = 'megakem_i18n_cache_v1_';
 
 export const LANGUAGES = [
   { code: 'en', short: 'EN', label: 'English' },
@@ -128,10 +129,190 @@ const DICTIONARY = {
   },
 };
 
+// Persistent client-side translation memory + WeakMaps for instant revert to original English
+const originalNodeText = new WeakMap();
+const originalPlaceholderText = new WeakMap();
+const memCaches = { si: null, ta: null };
+const inFlightRequests = new Map();
+
+function loadCache(lang) {
+  if (memCaches[lang]) return memCaches[lang];
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + lang);
+    memCaches[lang] = raw ? JSON.parse(raw) : {};
+  } catch {
+    memCaches[lang] = {};
+  }
+  return memCaches[lang];
+}
+
+function saveCache(lang) {
+  try {
+    const cache = memCaches[lang];
+    if (!cache) return;
+    // Keep cache compact (max ~2,500 entries)
+    const keys = Object.keys(cache);
+    if (keys.length > 2500) {
+      const trimmed = {};
+      keys.slice(-2000).forEach((k) => {
+        trimmed[k] = cache[k];
+      });
+      memCaches[lang] = trimmed;
+    }
+    localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(memCaches[lang]));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'CODE', 'PRE', 'TEXTAREA']);
+const NON_LATIN_SCRIPT = /[\u0D80-\u0DFF\u0B80-\u0BFF]/; // Already Sinhala or Tamil
+
+function shouldSkipText(str) {
+  const s = (str || '').trim();
+  if (s.length < 2) return true;
+  if (NON_LATIN_SCRIPT.test(s)) return true;
+  if (!/[a-zA-Z]{2,}/.test(s)) return true; // numbers, punctuation, symbols only
+  if (/^(https?:\/\/|mailto:|tel:|[\w.+-]+@[\w-]+\.[\w.-]+)$/i.test(s)) return true;
+  if (/^(EN|SI|TA|TDS|ISO 9001:2015|MEGAKEM|© Developed by Megakem|\+?\d[\d\s\-()]+)$/i.test(s)) {
+    return true;
+  }
+  if (/^\d+(\.\d+)?\s*(kg|g|l|ltr|ml|m²|sq\.ft|km|x|×)$/i.test(s)) return true;
+  return false;
+}
+
+async function fetchGoogleTranslateSingle(text, targetLang) {
+  const key = `${targetLang}::${text}`;
+  if (inFlightRequests.has(key)) return inFlightRequests.get(key);
+
+  const p = fetch(
+    `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
+      targetLang
+    )}&dt=t&q=${encodeURIComponent(text)}`
+  )
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!Array.isArray(data) || !Array.isArray(data[0])) return text;
+      return data[0].map((seg) => (Array.isArray(seg) ? seg[0] : '')).join('') || text;
+    })
+    .catch(() => text)
+    .finally(() => inFlightRequests.delete(key));
+
+  inFlightRequests.set(key, p);
+  return p;
+}
+
+async function translateBatch(strings, targetLang) {
+  const cache = loadCache(targetLang);
+  const missing = strings.filter((s) => !cache[s]);
+  if (missing.length === 0) return cache;
+
+  // Group into safe ~1100-char batches separated by a numeric sentinel that survives translation
+  const SEP = '\n[[[999]]]\n';
+  const batches = [];
+  let cur = [];
+  let curLen = 0;
+
+  for (const s of missing) {
+    if (cur.length >= 18 || curLen + s.length > 1100) {
+      if (cur.length > 0) batches.push(cur);
+      cur = [s];
+      curLen = s.length;
+    } else {
+      cur.push(s);
+      curLen += s.length + SEP.length;
+    }
+  }
+  if (cur.length > 0) batches.push(cur);
+
+  // Process up to 3 batches concurrently
+  const CONCURRENCY = 3;
+  for (let i = 0; i < batches.length; i += CONCURRENCY) {
+    const slice = batches.slice(i, i + CONCURRENCY);
+    await Promise.all(
+      slice.map(async (batch) => {
+        if (batch.length === 1) {
+          cache[batch[0]] = await fetchGoogleTranslateSingle(batch[0], targetLang);
+          return;
+        }
+        const joined = batch.join(SEP);
+        const translatedJoined = await fetchGoogleTranslateSingle(joined, targetLang);
+        const parts = translatedJoined.split(/\s*\[\[\[999\]\]\]\s*/);
+        if (parts.length === batch.length) {
+          batch.forEach((orig, idx) => {
+            cache[orig] = parts[idx].trim() || orig;
+          });
+        } else {
+          // Graceful per-item fallback if sentinel count changed
+          await Promise.all(
+            batch.map(async (orig) => {
+              cache[orig] = await fetchGoogleTranslateSingle(orig, targetLang);
+            })
+          );
+        }
+      })
+    );
+  }
+
+  saveCache(targetLang);
+  return cache;
+}
+
+function collectTranslatableNodes(root) {
+  const textNodes = [];
+  const inputs = [];
+  if (!root) return { textNodes, inputs };
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
+      if (parent.closest('[data-no-translate="true"]')) return NodeFilter.FILTER_REJECT;
+      const orig = originalNodeText.has(node) ? originalNodeText.get(node) : node.nodeValue;
+      if (shouldSkipText(orig)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+
+  let n;
+  while ((n = walker.nextNode())) {
+    textNodes.push(n);
+  }
+
+  root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+    if (el.closest('[data-no-translate="true"]')) return;
+    const orig = originalPlaceholderText.has(el)
+      ? originalPlaceholderText.get(el)
+      : el.getAttribute('placeholder');
+    if (!shouldSkipText(orig)) inputs.push(el);
+  });
+
+  return { textNodes, inputs };
+}
+
+function restoreEnglishDom(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    if (originalNodeText.has(n)) {
+      const orig = originalNodeText.get(n);
+      if (n.nodeValue !== orig) n.nodeValue = orig;
+    }
+  }
+  root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+    if (originalPlaceholderText.has(el)) {
+      el.setAttribute('placeholder', originalPlaceholderText.get(el));
+    }
+  });
+}
+
 const LanguageContext = createContext({
   lang: 'en',
   setLang: () => {},
   t: (k) => DICTIONARY.en[k] || k,
+  translating: false,
 });
 
 export function LanguageProvider({ children }) {
@@ -143,6 +324,7 @@ export function LanguageProvider({ children }) {
       return 'en';
     }
   });
+  const [translating, setTranslating] = useState(false);
 
   const setLang = (code) => {
     if (!DICTIONARY[code]) return;
@@ -156,12 +338,102 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    const root = document.getElementById('root');
+    if (!root) return undefined;
+
+    if (lang === 'en') {
+      setTranslating(false);
+      restoreEnglishDom(root);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let timer = null;
+    let applying = false;
+
+    const runTranslationPass = async () => {
+      if (cancelled || applying) return;
+      const { textNodes, inputs } = collectTranslatableNodes(root);
+      const uniqueStrings = new Set();
+
+      textNodes.forEach((node) => {
+        if (!originalNodeText.has(node)) originalNodeText.set(node, node.nodeValue);
+        const trimmed = originalNodeText.get(node).trim();
+        if (trimmed) uniqueStrings.add(trimmed);
+      });
+      inputs.forEach((el) => {
+        if (!originalPlaceholderText.has(el)) {
+          originalPlaceholderText.set(el, el.getAttribute('placeholder') || '');
+        }
+        const trimmed = originalPlaceholderText.get(el).trim();
+        if (trimmed) uniqueStrings.add(trimmed);
+      });
+
+      const list = Array.from(uniqueStrings);
+      if (list.length === 0) return;
+
+      const cache = loadCache(lang);
+      const needsFetch = list.some((s) => !cache[s]);
+      if (needsFetch) setTranslating(true);
+
+      const resolved = await translateBatch(list, lang);
+      if (cancelled) return;
+
+      applying = true;
+      textNodes.forEach((node) => {
+        const orig = originalNodeText.get(node);
+        if (!orig) return;
+        const trimmed = orig.trim();
+        const tr = resolved[trimmed];
+        if (tr && tr !== trimmed) {
+          const leading = orig.match(/^\s*/)?.[0] || '';
+          const trailing = orig.match(/\s*$/)?.[0] || '';
+          const nextVal = `${leading}${tr}${trailing}`;
+          if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+        }
+      });
+
+      inputs.forEach((el) => {
+        const orig = originalPlaceholderText.get(el);
+        if (!orig) return;
+        const tr = resolved[orig.trim()];
+        if (tr && el.getAttribute('placeholder') !== tr) {
+          el.setAttribute('placeholder', tr);
+        }
+      });
+      applying = false;
+      setTranslating(false);
+    };
+
+    // Initial pass after React settles current route
+    timer = setTimeout(runTranslationPass, 80);
+
+    // Watch dynamic route transitions, modals, filters & lazy sections
+    const observer = new MutationObserver(() => {
+      if (applying || cancelled) return;
+      clearTimeout(timer);
+      timer = setTimeout(runTranslationPass, 220);
+    });
+
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [lang]);
 
-  const t = (key) => DICTIONARY[lang]?.[key] || DICTIONARY.en[key] || key;
+  const t = (key) => {
+    const table = DICTIONARY[lang] || DICTIONARY.en;
+    return table[key] || DICTIONARY.en[key] || key;
+  };
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t }}>
+    <LanguageContext.Provider value={{ lang, setLang, t, translating }}>
       {children}
     </LanguageContext.Provider>
   );
